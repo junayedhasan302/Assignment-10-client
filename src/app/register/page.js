@@ -40,9 +40,9 @@ export default function RegisterPage() {
           setError(signUpError.message || 'Registration failed.');
           return;
         }
-        await refreshUser();
+        await refreshUser(true);
         showToast('Buyer account created!', 'success');
-        router.push('/dashboard/user');
+        router.replace('/dashboard/user');
       } else {
         await apiFetch('/api/auth/register-seller', {
           method: 'POST',
@@ -59,9 +59,9 @@ export default function RegisterPage() {
           email: email.trim().toLowerCase(),
           password,
         });
-        await refreshUser();
+        await refreshUser(true);
         showToast('Seller account registered and pending admin approval.', 'success');
-        router.push('/dashboard/user');
+        router.replace('/dashboard/user');
       }
     } catch (err) {
       setError(err.message || 'Registration failed.');

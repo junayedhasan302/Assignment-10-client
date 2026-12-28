@@ -190,10 +190,10 @@ function SellerDashboardContent() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f3d3e] ${
                 tab === t.id
-                  ? 'bg-[#0f3d3e] text-white'
-                  : 'bg-white border border-[#e5e0d8] text-zinc-700 hover:bg-zinc-50'
+                  ? 'border-[#0f3d3e] bg-[#0f3d3e] text-white'
+                  : 'border-[#e5e0d8] bg-white text-zinc-700 hover:bg-zinc-50'
               }`}
             >
               <Icon className="h-4 w-4" />

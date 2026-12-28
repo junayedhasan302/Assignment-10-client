@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authClient, clearAuthTokenCache } from '@/lib/auth-client';
+import { authClient, clearAuthTokenCache, getAuthToken } from '@/lib/auth-client';
 import { apiFetch } from '@/lib/api';
 
 const AuthContext = createContext(null);
@@ -11,17 +11,22 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
 
-  const refreshUser = useCallback(async () => {
-    if (!sessionData?.user) {
+  const refreshUser = useCallback(async (force = false) => {
+    if (!force && !sessionData?.user) {
       setUser(null);
       setLoadingUser(false);
       return null;
     }
 
+    setLoadingUser(true);
     try {
+      if (force) {
+        await getAuthToken(true);
+      }
       const res = await apiFetch('/api/users/profile');
-      setUser(res.data?.user || null);
-      return res.data?.user || null;
+      const liveUser = res.data?.user || null;
+      setUser(liveUser);
+      return liveUser;
     } catch {
       setUser(null);
       return null;
@@ -32,7 +37,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!sessionPending) {
-      Promise.resolve().then(() => refreshUser());
+      Promise.resolve().then(() => refreshUser(false));
     }
   }, [sessionPending, refreshUser]);
 

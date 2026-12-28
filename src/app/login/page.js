@@ -35,15 +35,15 @@ export default function LoginPage() {
         return;
       }
 
-      const liveUser = await refreshUser();
+      const liveUser = await refreshUser(true);
       showToast('Welcome back!', 'success');
 
       if (liveUser?.role === 'admin') {
-        router.push('/dashboard/admin');
+        router.replace('/dashboard/admin');
       } else if (liveUser?.role === 'seller' && liveUser?.sellerStatus === 'approved') {
-        router.push('/dashboard/seller');
+        router.replace('/dashboard/seller');
       } else {
-        router.push('/dashboard/user');
+        router.replace('/dashboard/user');
       }
     } catch (err) {
       setError(err.message || 'Unable to sign in.');

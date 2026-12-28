@@ -90,7 +90,7 @@ export default function Navbar() {
           />
         </form>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <Link
             href="/assistant"
             className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e0d8] bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-[#0f3d3e] hover:text-[#0f3d3e] transition-colors"
