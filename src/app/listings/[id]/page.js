@@ -27,6 +27,8 @@ export default function ListingDetailsPage() {
   const { showToast } = useToast();
 
   const [data, setData] = useState(null);
+  const [sellerProfile, setSellerProfile] = useState(null);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -43,6 +45,14 @@ export default function ListingDetailsPage() {
       ]);
       setData(detailRes.data);
       setReviews(reviewsRes.data?.reviews || []);
+      setActiveImageIdx(0);
+
+      const sId = detailRes.data?.listing?.sellerId;
+      if (sId) {
+        apiFetch(`/api/users/${sId}/public`, { auth: false })
+          .then((r) => setSellerProfile(r.data?.seller || null))
+          .catch(() => {});
+      }
     } catch (err) {
       setError(err.message || 'Unable to load listing details.');
     } finally {
@@ -141,9 +151,9 @@ export default function ListingDetailsPage() {
         {/* Image & Description */}
         <div className="lg:col-span-7 space-y-6">
           <div className="relative overflow-hidden rounded-2xl border border-[#e5e0d8] bg-white aspect-[4/3]">
-            {listing.images?.[0] ? (
+            {listing.images?.[activeImageIdx] ? (
               <Image
-                src={listing.images[0]}
+                src={listing.images[activeImageIdx]}
                 alt={listing.title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 60vw"
@@ -155,6 +165,23 @@ export default function ListingDetailsPage() {
               </div>
             )}
           </div>
+
+          {Array.isArray(listing.images) && listing.images.length > 1 ? (
+            <div className="flex gap-2.5 overflow-x-auto pb-1">
+              {listing.images.map((img, idx) => (
+                <button
+                  key={`${img}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIdx(idx)}
+                  className={`relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${
+                    activeImageIdx === idx ? 'border-[#0f3d3e]' : 'border-[#e5e0d8] opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <Image src={img} alt={`${listing.title} ${idx + 1}`} fill sizes="80px" className="object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4">
             <h2 className="text-lg font-semibold text-zinc-900">Product Description</h2>
@@ -213,7 +240,12 @@ export default function ListingDetailsPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-zinc-900">{seller.businessName || seller.name}</p>
-                  <p className="text-xs text-zinc-500">Verified Community Seller</p>
+                  <p className="text-xs text-zinc-500">
+                    Verified Community Seller
+                    {sellerProfile
+                      ? ` · ${sellerProfile.averageRating}/5 (${sellerProfile.reviewCount} review${sellerProfile.reviewCount === 1 ? '' : 's'}) · ${sellerProfile.approvedListingsCount} listing(s)`
+                      : ''}
+                  </p>
                 </div>
               </div>
             ) : null}
