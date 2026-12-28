@@ -20,6 +20,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
+import AnalyticsBars from '@/components/ui/AnalyticsBars';
 
 function SellerDashboardContent() {
   const searchParams = useSearchParams();
@@ -235,19 +236,13 @@ function SellerDashboardContent() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
                   <h2 className="text-base font-semibold text-zinc-900">Monthly Revenue Trends</h2>
-                  {analytics.monthlyRevenue?.length === 0 ? (
-                    <p className="text-xs text-zinc-500">No paid sales recorded yet.</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {analytics.monthlyRevenue.map((m) => (
-                        <div key={m.month} className="flex items-center justify-between rounded-xl bg-[#faf8f5] px-4 py-2.5 text-sm">
-                          <span className="font-medium text-zinc-800">{m.month}</span>
-                          <span className="text-xs text-zinc-500">{m.orders} order(s)</span>
-                          <span className="font-bold text-[#0f3d3e]">{formatPrice(m.revenue)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <AnalyticsBars
+                    items={analytics.monthlyRevenue || []}
+                    labelKey="month"
+                    valueKey="revenue"
+                    formatValue={(v, item) => `${formatPrice(v)} (${item.orders} order${item.orders === 1 ? '' : 's'})`}
+                    emptyText="No paid sales recorded yet."
+                  />
                 </div>
 
                 <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">

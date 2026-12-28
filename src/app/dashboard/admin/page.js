@@ -19,6 +19,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
+import AnalyticsBars from '@/components/ui/AnalyticsBars';
 
 function AdminDashboardContent() {
   const searchParams = useSearchParams();
@@ -194,31 +195,24 @@ function AdminDashboardContent() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
                   <h2 className="text-base font-semibold">Popular Categories</h2>
-                  {analytics.popularCategories?.length === 0 ? (
-                    <p className="text-xs text-zinc-500">No approved listings categorized yet.</p>
-                  ) : (
-                    analytics.popularCategories.map((c) => (
-                      <div key={c.categoryId} className="flex justify-between rounded-xl bg-[#faf8f5] px-4 py-2 text-sm">
-                        <span className="font-medium">{c.name}</span>
-                        <span className="font-bold text-[#0f3d3e]">{c.count} listing(s)</span>
-                      </div>
-                    ))
-                  )}
+                  <AnalyticsBars
+                    items={analytics.popularCategories || []}
+                    labelKey="name"
+                    valueKey="count"
+                    formatValue={(v) => `${v} listing(s)`}
+                    emptyText="No approved listings categorized yet."
+                  />
                 </div>
 
                 <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
                   <h2 className="text-base font-semibold">Monthly Order Trends</h2>
-                  {analytics.monthlyOrderTrends?.length === 0 ? (
-                    <p className="text-xs text-zinc-500">No orders recorded yet.</p>
-                  ) : (
-                    analytics.monthlyOrderTrends.map((m) => (
-                      <div key={m.month} className="flex justify-between rounded-xl bg-[#faf8f5] px-4 py-2 text-sm">
-                        <span className="font-medium">{m.month}</span>
-                        <span className="text-zinc-500">{m.orders} orders</span>
-                        <span className="font-bold text-[#0f3d3e]">{formatPrice(m.revenue)}</span>
-                      </div>
-                    ))
-                  )}
+                  <AnalyticsBars
+                    items={analytics.monthlyOrderTrends || []}
+                    labelKey="month"
+                    valueKey="revenue"
+                    formatValue={(v, item) => `${formatPrice(v)} (${item.orders} order${item.orders === 1 ? '' : 's'})`}
+                    emptyText="No orders recorded yet."
+                  />
                 </div>
               </div>
             </div>
