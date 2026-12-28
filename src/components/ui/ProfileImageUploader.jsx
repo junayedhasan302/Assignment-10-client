@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Camera, Loader2, Trash2 } from 'lucide-react';
+import { Camera, Link2, Loader2, Trash2 } from 'lucide-react';
 import Avatar from './Avatar';
 import { apiFetch } from '@/lib/api';
 
@@ -11,12 +11,13 @@ const MAX_BYTES = 2 * 1024 * 1024; // 2MB
 export default function ProfileImageUploader({
   currentImage = '',
   userName = 'User',
-  mode = 'instant', // 'instant' uploads to /api/users/profile/avatar, 'deferred' calls onSelect(dataUrl)
+  mode = 'instant', // 'instant' uploads to /api/users/profile/avatar, 'deferred' calls onSelect(value)
   onUploaded,
   onSelect,
 }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(currentImage);
+  const [urlInput, setUrlInput] = useState('');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
@@ -51,7 +52,9 @@ export default function ProfileImageUploader({
           method: 'POST',
           body: { imageData: dataUrl },
         });
-        onUploaded?.(res.data?.profileImage || dataUrl);
+        const finalUrl = res.data?.profileImage || dataUrl;
+        setPreview(finalUrl);
+        onUploaded?.(finalUrl);
       } catch (err) {
         setError(err.message || 'Failed to upload profile image.');
         setPreview(currentImage);
@@ -60,6 +63,47 @@ export default function ProfileImageUploader({
       }
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleApplyUrl = async () => {
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    setError('');
+
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        setError('Please enter a valid http:// or https:// image link.');
+        return;
+      }
+    } catch {
+      setError('Please enter a valid image URL.');
+      return;
+    }
+
+    setPreview(trimmed);
+    if (mode === 'deferred') {
+      onSelect?.(trimmed);
+      setUrlInput('');
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const res = await apiFetch('/api/users/profile/avatar', {
+        method: 'POST',
+        body: { imageUrl: trimmed },
+      });
+      const finalUrl = res.data?.profileImage || trimmed;
+      setPreview(finalUrl);
+      setUrlInput('');
+      onUploaded?.(finalUrl);
+    } catch (err) {
+      setError(err.message || 'Failed to update profile image link.');
+      setPreview(currentImage);
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleRemove = async () => {
@@ -106,7 +150,7 @@ export default function ProfileImageUploader({
             className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:border-orange-500 hover:text-orange-600 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:border-orange-400"
           >
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-            {uploading ? 'Uploading...' : activeSrc ? 'Change Photo' : 'Upload Photo'}
+            {uploading ? 'Uploading...' : activeSrc ? 'Upload New File' : 'Upload Photo'}
           </button>
 
           {activeSrc ? (
@@ -123,8 +167,35 @@ export default function ProfileImageUploader({
         </div>
       </div>
 
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Link2 className="absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
+          <input
+            type="url"
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleApplyUrl();
+              }
+            }}
+            placeholder="Or paste image link (https://...)"
+            className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-8 pr-3 text-xs text-stone-900 placeholder:text-stone-400 focus:border-orange-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+          />
+        </div>
+        <button
+          type="button"
+          disabled={uploading || !urlInput.trim()}
+          onClick={handleApplyUrl}
+          className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-800 hover:border-orange-500 hover:text-orange-600 disabled:opacity-40 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+        >
+          Use Link
+        </button>
+      </div>
+
       <p className="text-[11px] text-stone-500 dark:text-stone-400">
-        Supports JPEG, PNG, or WebP up to 2MB.
+        Upload a local file (JPEG, PNG, WebP up to 2MB via ImgBB) or paste any direct image URL.
       </p>
 
       {error ? (

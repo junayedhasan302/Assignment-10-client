@@ -48,7 +48,7 @@ export default function RegisterPage() {
         if (profileImage) {
           await apiFetch('/api/users/profile/avatar', {
             method: 'POST',
-            body: { imageData: profileImage },
+            body: profileImage.startsWith('http') ? { imageUrl: profileImage } : { imageData: profileImage },
           }).catch(() => {});
         }
         await refreshUser(true);
@@ -73,7 +73,7 @@ export default function RegisterPage() {
         if (profileImage) {
           await apiFetch('/api/users/profile/avatar', {
             method: 'POST',
-            body: { imageData: profileImage },
+            body: profileImage.startsWith('http') ? { imageUrl: profileImage } : { imageData: profileImage },
           }).catch(() => {});
         }
         await refreshUser(true);
