@@ -20,6 +20,7 @@ import {
 import { APP_CONFIG } from '@/lib/config';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
+import NotificationBell from '@/components/layout/NotificationBell';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, isApprovedSeller, logout } = useAuth();
@@ -97,6 +98,8 @@ export default function Navbar() {
             <Sparkles className="h-3.5 w-3.5 text-amber-600" />
             AI Finder
           </Link>
+
+          <NotificationBell />
 
           {!isAuthenticated ? (
             <>
