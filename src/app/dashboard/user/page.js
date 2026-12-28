@@ -41,6 +41,16 @@ function BuyerDashboardContent() {
   const [reviewTarget, setReviewTarget] = useState(null);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [orderDetails, setOrderDetails] = useState(null);
+
+  const openOrderDetails = async (orderId) => {
+    try {
+      const res = await apiFetch(`/api/orders/${orderId}`);
+      setOrderDetails(res.data);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -244,6 +254,22 @@ function BuyerDashboardContent() {
                   </div>
                 )}
               </div>
+
+              <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4">
+                <h2 className="text-base font-semibold text-zinc-900">Recent Reviews</h2>
+                {!analytics.recentReviews || analytics.recentReviews.length === 0 ? (
+                  <p className="text-xs text-zinc-500">No reviews submitted yet.</p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {analytics.recentReviews.map((r) => (
+                      <div key={r._id} className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-[#faf8f5] p-3.5 text-sm">
+                        <p className="text-zinc-700 line-clamp-1">{r.comment || 'No comment provided.'}</p>
+                        <span className="text-xs font-semibold text-amber-600 shrink-0">{r.rating}/5</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           ) : null}
 
@@ -274,6 +300,13 @@ function BuyerDashboardContent() {
                       <span className="text-base font-bold text-[#0f3d3e] mr-2">
                         {formatPrice(order.amount)}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => openOrderDetails(order._id)}
+                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                      >
+                        Details
+                      </button>
                       {order.paymentStatus === 'unpaid' && order.status === 'pending' ? (
                         <>
                           <button
@@ -468,6 +501,39 @@ function BuyerDashboardContent() {
         onConfirm={handleCancelOrder}
         onCancel={() => setCancelTarget(null)}
       />
+
+      {orderDetails?.order ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4 shadow-xl">
+            <h3 className="text-lg font-bold text-zinc-900">Order Details</h3>
+            <div className="space-y-2 text-xs text-zinc-700">
+              <p><span className="font-semibold">Item:</span> {orderDetails.order.listingTitle}</p>
+              <p><span className="font-semibold">Order ID:</span> <span className="font-mono">{orderDetails.order._id}</span></p>
+              <p><span className="font-semibold">Amount:</span> {formatPrice(orderDetails.order.amount)}</p>
+              <p><span className="font-semibold">Order Status:</span> <span className="capitalize">{orderDetails.order.status}</span></p>
+              <p><span className="font-semibold">Payment Status:</span> <span className="capitalize">{orderDetails.order.paymentStatus}</span></p>
+              <p><span className="font-semibold">Shipping Address:</span> {orderDetails.order.shippingAddress}</p>
+              <p><span className="font-semibold">Placed On:</span> {formatDate(orderDetails.order.createdAt)}</p>
+              {orderDetails.payment ? (
+                <div className="mt-3 rounded-xl bg-[#faf8f5] border border-[#e5e0d8] p-3 space-y-1">
+                  <p className="font-semibold text-zinc-900">Payment Record</p>
+                  <p>Transaction: <span className="font-mono">{orderDetails.payment.transactionId}</span></p>
+                  <p>Method: <span className="capitalize">{orderDetails.payment.method}</span></p>
+                </div>
+              ) : null}
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setOrderDetails(null)}
+                className="rounded-lg bg-[#0f3d3e] px-4 py-2 text-xs font-semibold text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
