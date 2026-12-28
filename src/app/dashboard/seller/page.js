@@ -291,7 +291,7 @@ function SellerDashboardContent() {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-semibold text-stone-900 dark:text-stone-100">{item.title}</h3>
-                        <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize">
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-stone-800 dark:bg-stone-800 dark:text-stone-100">
                           {item.status}
                         </span>
                       </div>
@@ -451,8 +451,8 @@ function SellerDashboardContent() {
                         {formatDate(order.createdAt)} &middot; Ship to: {order.shippingAddress}
                       </p>
                       <div className="mt-1.5 flex gap-2 text-[11px] font-semibold">
-                        <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 capitalize">Order: {order.status}</span>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 capitalize text-emerald-800">Payment: {order.paymentStatus}</span>
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 capitalize text-stone-800 dark:bg-stone-800 dark:text-stone-100">Order: {order.status}</span>
+                        <span className="rounded-full bg-green-100 px-2.5 py-0.5 capitalize text-green-800 dark:bg-green-950/60 dark:text-green-300">Payment: {order.paymentStatus}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
