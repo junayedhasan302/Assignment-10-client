@@ -16,23 +16,25 @@ export default function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-2xl border border-[#e5e0d8] bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-stone-700 dark:bg-stone-900"
       >
         <div className="flex items-start gap-3">
           <div
             className={`rounded-full p-2 ${
-              destructive ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
+              destructive
+                ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400'
+                : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-950/60 dark:text-yellow-400'
             }`}
           >
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-zinc-900">{title}</h3>
-            <p className="mt-1 text-sm text-zinc-600">{description}</p>
+            <h3 className="font-heading text-lg font-bold text-stone-900 dark:text-stone-100">{title}</h3>
+            <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{description}</p>
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-3">
@@ -40,7 +42,7 @@ export default function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
           >
             {cancelLabel}
           </button>
@@ -48,8 +50,8 @@ export default function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${
-              destructive ? 'bg-rose-600 hover:bg-rose-700' : 'bg-[#0f3d3e] hover:bg-[#0a2c2d]'
+            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
+              destructive ? 'bg-red-600 hover:bg-red-700' : 'bg-orange-600 hover:bg-orange-700'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

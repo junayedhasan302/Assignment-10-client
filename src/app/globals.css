@@ -1,18 +1,41 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --bg-canvas: #faf8f5;
+  --bg-canvas: #fffbf7;
   --bg-surface: #ffffff;
-  --ink-primary: #18181b;
-  --ink-muted: #52525b;
-  --brand-primary: #0f3d3e;
-  --brand-primary-hover: #0a2c2d;
-  --brand-accent: #d97706;
-  --border-subtle: #e5e0d8;
+  --bg-muted: #fff4ec;
+  --ink-primary: #1c1917;
+  --ink-muted: #57534e;
+  --border-subtle: #e7e0d8;
+  --brand-orange: #ea580c;
+  --brand-orange-hover: #c2410c;
+  --brand-red: #dc2626;
+  --brand-yellow: #eab308;
+  --brand-green: #16a34a;
+}
+
+.dark {
+  --bg-canvas: #110f0e;
+  --bg-surface: #1c1917;
+  --bg-muted: #26211e;
+  --ink-primary: #faf7f5;
+  --ink-muted: #a8a29e;
+  --border-subtle: #2e2925;
+  --brand-orange: #f97316;
+  --brand-orange-hover: #ea580c;
+  --brand-red: #ef4444;
+  --brand-yellow: #facc15;
+  --brand-green: #22c55e;
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-dm-sans), var(--font-bengali), system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-manrope), var(--font-bengali), system-ui, -apple-system, sans-serif;
 }
