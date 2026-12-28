@@ -81,14 +81,30 @@ export default function ProfileImageUploader({
       return;
     }
 
+    setUploading(true);
+    const isLoadableImage = await new Promise((resolve) => {
+      const testImg = new window.Image();
+      testImg.onload = () => resolve(true);
+      testImg.onerror = () => resolve(false);
+      testImg.src = trimmed;
+    });
+
+    if (!isLoadableImage) {
+      setUploading(false);
+      setError(
+        'This link is a webpage, not a direct image file. Right-click the image and choose "Copy image address" (e.g. .jpg, .png, i.ibb.co/...), or upload a file from your device.'
+      );
+      return;
+    }
+
     setPreview(trimmed);
     if (mode === 'deferred') {
+      setUploading(false);
       onSelect?.(trimmed);
       setUrlInput('');
       return;
     }
 
-    setUploading(true);
     try {
       const res = await apiFetch('/api/users/profile/avatar', {
         method: 'POST',

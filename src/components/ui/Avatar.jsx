@@ -1,8 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
 export default function Avatar({ src = '', name = 'User', size = 32 }) {
+  const [failedSrc, setFailedSrc] = useState('');
   const initials = (name || 'U')
     .split(' ')
     .map((p) => p[0])
@@ -10,13 +12,26 @@ export default function Avatar({ src = '', name = 'User', size = 32 }) {
     .slice(0, 2)
     .toUpperCase();
 
-  if (src) {
+  useEffect(() => {
+    if (!src) {
+      Promise.resolve().then(() => setFailedSrc(''));
+    }
+  }, [src]);
+
+  if (src && src !== failedSrc) {
     return (
       <span
         style={{ width: size, height: size }}
         className="relative inline-flex shrink-0 overflow-hidden rounded-full border border-orange-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800"
       >
-        <Image src={src} alt={name} fill sizes={`${size}px`} className="object-cover" />
+        <Image
+          src={src}
+          alt={name}
+          fill
+          sizes={`${size}px`}
+          className="object-cover"
+          onError={() => setFailedSrc(src)}
+        />
       </span>
     );
   }
