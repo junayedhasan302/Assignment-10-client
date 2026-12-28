@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient, clearAuthTokenCache } from '@/lib/auth-client';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -10,8 +10,9 @@ import BrandLogo from '@/components/ui/BrandLogo';
 import PasswordInput from '@/components/ui/PasswordInput';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { refreshUser } = useAuth();
   const { showToast } = useToast();
 
@@ -19,6 +20,15 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const oauthError = searchParams.get('error');
+    if (oauthError) {
+      Promise.resolve().then(() =>
+        setError(`Sign-in was cancelled or failed (${oauthError}). Please try again.`)
+      );
+    }
+  }, [searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -128,5 +138,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-14 text-center text-sm text-stone-500">Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }
