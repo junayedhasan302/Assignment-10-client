@@ -31,8 +31,8 @@ export default function CategoriesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">All Categories</h1>
-        <p className="mt-1 text-sm text-zinc-600">Explore verified listings by category.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">All Categories</h1>
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">Explore verified listings by category.</p>
       </div>
 
       {loading ? (
@@ -51,15 +51,15 @@ export default function CategoriesPage() {
             <Link
               key={cat._id}
               href={`/categories/${cat._id}`}
-              className="group rounded-2xl border border-[#e5e0d8] bg-white p-6 hover:border-[#0f3d3e] transition-all"
+              className="group rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 hover:border-orange-500 transition-all"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#faf8f5] text-[#0f3d3e] group-hover:bg-[#0f3d3e] group-hover:text-white transition-colors">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fffbf7] dark:bg-stone-950 text-orange-600 dark:text-orange-400 group-hover:bg-orange-600 hover:bg-orange-700 group-hover:text-white transition-colors">
                   <Layers className="h-5 w-5" />
                 </div>
-                <h2 className="text-lg font-semibold text-zinc-900">{cat.name}</h2>
+                <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">{cat.name}</h2>
               </div>
-              <p className="mt-3 text-sm text-zinc-600">
+              <p className="mt-3 text-sm text-stone-600 dark:text-stone-400">
                 {cat.description || 'Browse approved pre-owned listings in this category.'}
               </p>
             </Link>

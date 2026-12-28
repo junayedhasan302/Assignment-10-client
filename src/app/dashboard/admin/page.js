@@ -10,19 +10,23 @@ import {
   Package,
   ShoppingBag,
   Store,
+  User,
   Users,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/config';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AnalyticsBars from '@/components/ui/AnalyticsBars';
+import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
 
 function AdminDashboardContent() {
   const searchParams = useSearchParams();
+  const { user, refreshUser } = useAuth();
   const { showToast } = useToast();
 
   const [tab, setTab] = useState(searchParams.get('tab') || 'overview');
@@ -128,18 +132,19 @@ function AdminDashboardContent() {
     { id: 'orders', label: 'Orders', icon: ShoppingBag },
     { id: 'transactions', label: 'Transactions', icon: CreditCard },
     { id: 'reviews', label: 'Reviews', icon: MessageSquare },
+    { id: 'profile', label: 'Profile', icon: User },
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-zinc-900">Admin Control Center</h1>
-        <p className="text-sm text-zinc-600">
+        <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Admin Control Center</h1>
+        <p className="text-sm text-stone-600 dark:text-stone-400">
           Platform moderation, user & seller management, category control, and analytics.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[#e5e0d8] pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-stone-200 dark:border-stone-800 pb-3">
         {tabs.map((t) => {
           const Icon = t.icon;
           return (
@@ -147,10 +152,10 @@ function AdminDashboardContent() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f3d3e] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
                 tab === t.id
-                  ? 'border-[#0f3d3e] bg-[#0f3d3e] text-white'
-                  : 'border-[#e5e0d8] bg-white text-zinc-700 hover:bg-zinc-50'
+                  ? 'border-orange-600 bg-orange-600 text-white'
+                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -169,34 +174,34 @@ function AdminDashboardContent() {
           {tab === 'overview' && analytics ? (
             <div className="space-y-6">
               <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-4">
-                  <p className="text-xs text-zinc-500">Total Users</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Total Users</p>
                   <p className="mt-1.5 text-2xl font-bold">{analytics.totalUsers}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-4">
-                  <p className="text-xs text-zinc-500">Total Sellers</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Total Sellers</p>
                   <p className="mt-1.5 text-2xl font-bold">{analytics.totalSellers}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-4">
-                  <p className="text-xs text-zinc-500">Pending Apps</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Pending Apps</p>
                   <p className="mt-1.5 text-2xl font-bold text-amber-600">{analytics.pendingSellerApplications}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-4">
-                  <p className="text-xs text-zinc-500">Total Listings</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Total Listings</p>
                   <p className="mt-1.5 text-2xl font-bold">{analytics.totalListings}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-4">
-                  <p className="text-xs text-zinc-500">Total Orders</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Total Orders</p>
                   <p className="mt-1.5 text-2xl font-bold">{analytics.totalOrders}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-4">
-                  <p className="text-xs text-zinc-500">Revenue</p>
-                  <p className="mt-1.5 text-xl font-bold text-[#0f3d3e]">{formatPrice(analytics.totalRevenue)}</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Revenue</p>
+                  <p className="mt-1.5 text-xl font-bold text-orange-600 dark:text-orange-400">{formatPrice(analytics.totalRevenue)}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-3">
                   <h2 className="text-base font-semibold">Popular Categories</h2>
                   <AnalyticsBars
                     items={analytics.popularCategories || []}
@@ -207,7 +212,7 @@ function AdminDashboardContent() {
                   />
                 </div>
 
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-3">
                   <h2 className="text-base font-semibold">Monthly Order Trends</h2>
                   <AnalyticsBars
                     items={analytics.monthlyOrderTrends || []}
@@ -228,18 +233,18 @@ function AdminDashboardContent() {
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Search users by name or email..."
-                className="w-full max-w-sm rounded-xl border border-[#e5e0d8] bg-white px-4 py-2 text-sm"
+                className="w-full max-w-sm rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-sm"
               />
               <div className="space-y-2.5">
                 {users.map((u) => {
                   const uid = u._id || u.id;
                   return (
-                    <div key={uid} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div key={uid} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-sm text-zinc-900">
+                        <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">
                           {u.name} {u.isBanned ? <span className="text-rose-600 text-xs">(Banned)</span> : null}
                         </p>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-stone-500 dark:text-stone-400">
                           {u.email} &middot; Role: <span className="capitalize font-medium">{u.role}</span>
                           {u.sellerStatus ? ` (${u.sellerStatus})` : ''}
                         </p>
@@ -294,11 +299,11 @@ function AdminDashboardContent() {
             <div className="space-y-8">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-base font-semibold text-zinc-900">Sellers Directory</h2>
+                  <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Sellers Directory</h2>
                   <select
                     value={sellerFilter}
                     onChange={(e) => setSellerFilter(e.target.value)}
-                    className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-1.5 text-xs"
+                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-1.5 text-xs"
                   >
                     <option value="">All Seller Statuses</option>
                     <option value="approved">Approved</option>
@@ -311,10 +316,10 @@ function AdminDashboardContent() {
                   .map((s) => {
                     const sid = s._id || s.id;
                     return (
-                      <div key={sid} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div key={sid} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <p className="font-semibold text-sm text-zinc-900">{s.businessName || s.name}</p>
-                          <p className="text-xs text-zinc-500">
+                          <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">{s.businessName || s.name}</p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400">
                             {s.email} &middot; Status: <span className="capitalize font-semibold">{s.sellerStatus}</span>
                             {' · '}Listings: {s.totalListings || 0} &middot; Sales: {s.totalOrders || 0} &middot; Revenue: {formatPrice(s.totalRevenue || 0)}
                           </p>
@@ -344,16 +349,16 @@ function AdminDashboardContent() {
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-base font-semibold text-zinc-900">Seller Applications</h2>
+                <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Seller Applications</h2>
                 {applications.length === 0 ? (
                   <EmptyState title="No seller applications" />
                 ) : (
                   applications.map((app) => (
-                    <div key={app._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div key={app._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <p className="font-semibold text-zinc-900">{app.businessName}</p>
-                        <p className="text-xs text-zinc-600 mt-0.5">{app.businessDescription}</p>
-                        <p className="text-[11px] text-zinc-400 mt-1">
+                        <p className="font-semibold text-stone-900 dark:text-stone-100">{app.businessName}</p>
+                        <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">{app.businessDescription}</p>
+                        <p className="text-[11px] text-stone-400 dark:text-stone-500 mt-1">
                           Status: <span className="capitalize font-semibold">{app.status}</span> &middot; {formatDate(app.createdAt)}
                         </p>
                       </div>
@@ -408,12 +413,12 @@ function AdminDashboardContent() {
                   value={listingSearch}
                   onChange={(e) => setListingSearch(e.target.value)}
                   placeholder="Search listings..."
-                  className="w-full sm:w-64 rounded-xl border border-[#e5e0d8] bg-white px-3.5 py-2 text-xs"
+                  className="w-full sm:w-64 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3.5 py-2 text-xs"
                 />
                 <select
                   value={listingStatus}
                   onChange={(e) => setListingStatus(e.target.value)}
-                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
                 >
                   <option value="all">All Statuses</option>
                   <option value="pending">Pending</option>
@@ -424,7 +429,7 @@ function AdminDashboardContent() {
                 <select
                   value={listingSort}
                   onChange={(e) => setListingSort(e.target.value)}
-                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
                 >
                   <option value="newest">Newest First</option>
                   <option value="price_asc">Price Low-High</option>
@@ -437,10 +442,10 @@ function AdminDashboardContent() {
               ) : (
                 <div className="space-y-3">
                   {listings.map((item) => (
-                  <div key={item._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div key={item._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <p className="font-semibold text-zinc-900">{item.title}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="font-semibold text-stone-900 dark:text-stone-100">{item.title}</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">
                         {formatPrice(item.price)} &middot; Status: <span className="capitalize font-semibold">{item.status}</span>
                         {item.isFeatured ? ' · Featured' : ''}
                       </p>
@@ -494,7 +499,7 @@ function AdminDashboardContent() {
                             item.isFeatured ? 'Listing unfeatured.' : 'Listing featured.'
                           )
                         }
-                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700"
+                        className="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300"
                       >
                         {item.isFeatured ? 'Unfeature' : 'Feature'}
                       </button>
@@ -525,7 +530,7 @@ function AdminDashboardContent() {
 
           {tab === 'categories' ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <form onSubmit={handleSaveCategory} className="lg:col-span-4 rounded-2xl border border-[#e5e0d8] bg-white p-5 space-y-3">
+              <form onSubmit={handleSaveCategory} className="lg:col-span-4 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 space-y-3">
                 <h2 className="text-base font-semibold">{editingCatId ? 'Edit Category' : 'Add Category'}</h2>
                 <input
                   type="text"
@@ -533,17 +538,17 @@ function AdminDashboardContent() {
                   value={catForm.name}
                   onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
                   placeholder="Category name"
-                  className="w-full rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm"
                 />
                 <textarea
                   rows={2}
                   value={catForm.description}
                   onChange={(e) => setCatForm({ ...catForm, description: e.target.value })}
                   placeholder="Description"
-                  className="w-full rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm"
                 />
                 <div className="flex gap-2">
-                  <button type="submit" className="flex-1 rounded-xl bg-[#0f3d3e] py-2.5 text-xs font-semibold text-white">
+                  <button type="submit" className="flex-1 rounded-xl bg-orange-600 hover:bg-orange-700 py-2.5 text-xs font-semibold text-white">
                     {editingCatId ? 'Update Category' : 'Create Category'}
                   </button>
                   {editingCatId ? (
@@ -563,10 +568,10 @@ function AdminDashboardContent() {
 
               <div className="lg:col-span-8 space-y-2.5">
                 {categories.map((cat) => (
-                  <div key={cat._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex items-center justify-between gap-3">
+                  <div key={cat._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-sm text-zinc-900">{cat.name}</p>
-                      <p className="text-xs text-zinc-500">{cat.description || 'No description'}</p>
+                      <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">{cat.name}</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">{cat.description || 'No description'}</p>
                     </div>
                     <div className="flex gap-2">
                       <button
@@ -575,7 +580,7 @@ function AdminDashboardContent() {
                           setEditingCatId(cat._id);
                           setCatForm({ name: cat.name, description: cat.description || '' });
                         }}
-                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700"
+                        className="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300"
                       >
                         Edit
                       </button>
@@ -611,12 +616,12 @@ function AdminDashboardContent() {
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
                   placeholder="Search order ID, item, or user ID..."
-                  className="w-full sm:w-64 rounded-xl border border-[#e5e0d8] bg-white px-3.5 py-2 text-xs"
+                  className="w-full sm:w-64 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3.5 py-2 text-xs"
                 />
                 <select
                   value={orderStatus}
                   onChange={(e) => setOrderStatus(e.target.value)}
-                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
                 >
                   <option value="">All Statuses</option>
                   <option value="pending">Pending</option>
@@ -630,13 +635,13 @@ function AdminDashboardContent() {
                   type="date"
                   value={orderStartDate}
                   onChange={(e) => setOrderStartDate(e.target.value)}
-                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
                 />
                 <input
                   type="date"
                   value={orderEndDate}
                   onChange={(e) => setOrderEndDate(e.target.value)}
-                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
                 />
               </div>
               {orders.length === 0 ? (
@@ -644,15 +649,15 @@ function AdminDashboardContent() {
               ) : (
                 <div className="space-y-3">
                   {orders.map((o) => (
-                  <div key={o._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div key={o._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-sm text-zinc-900">{o.listingTitle}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">{o.listingTitle}</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">
                         Order: {o.status} &middot; Payment: {o.paymentStatus} &middot; {formatDate(o.createdAt)}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-bold text-sm text-[#0f3d3e]">{formatPrice(o.amount)}</span>
+                      <span className="font-bold text-sm text-orange-600 dark:text-orange-400">{formatPrice(o.amount)}</span>
                       {o.paymentStatus === 'paid' && o.status !== 'refunded' ? (
                         <button
                           type="button"
@@ -684,9 +689,9 @@ function AdminDashboardContent() {
             transactions.length === 0 ? (
               <EmptyState title="No transactions yet" />
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-[#e5e0d8] bg-white">
+              <div className="overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#e5e0d8] bg-[#faf8f5] text-zinc-600">
+                  <thead className="border-b border-stone-200 dark:border-stone-800 bg-[#fffbf7] dark:bg-stone-950 text-stone-600 dark:text-stone-400">
                     <tr>
                       <th className="px-4 py-3">Transaction ID</th>
                       <th className="px-4 py-3">Order ID</th>
@@ -717,12 +722,12 @@ function AdminDashboardContent() {
             ) : (
               <div className="space-y-3">
                 {reviews.map((rev) => (
-                  <div key={rev._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex items-center justify-between gap-4">
+                  <div key={rev._id} className="rounded-2xl border border-stone-200 bg-white p-4 flex items-center justify-between gap-4 dark:border-stone-800 dark:bg-stone-900">
                     <div>
-                      <p className="text-sm font-semibold text-zinc-900">
+                      <p className="text-sm font-semibold text-stone-900 dark:text-stone-100">
                         {rev.reviewerName} &middot; {rev.rating}/5
                       </p>
-                      <p className="text-xs text-zinc-600 mt-1">{rev.comment || 'No comment'}</p>
+                      <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">{rev.comment || 'No comment'}</p>
                     </div>
                     <button
                       type="button"
@@ -737,7 +742,7 @@ function AdminDashboardContent() {
                             ),
                         })
                       }
-                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600"
+                      className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 dark:border-red-900 dark:text-red-400"
                     >
                       Remove
                     </button>
@@ -745,6 +750,30 @@ function AdminDashboardContent() {
                 ))}
               </div>
             )
+          ) : null}
+
+          {tab === 'profile' ? (
+            <div className="max-w-xl rounded-2xl border border-stone-200 bg-white p-6 space-y-5 dark:border-stone-800 dark:bg-stone-900">
+              <h2 className="font-heading text-lg font-bold text-stone-900 dark:text-stone-100">
+                Admin Profile Settings
+              </h2>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Signed in as <span className="font-semibold">{user?.email}</span>
+              </p>
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-2">
+                  Profile Photo
+                </label>
+                <ProfileImageUploader
+                  currentImage={user?.profileImage || ''}
+                  userName={user?.name || 'Admin'}
+                  onUploaded={async () => {
+                    await refreshUser(true);
+                    showToast('Admin profile photo updated.', 'success');
+                  }}
+                />
+              </div>
+            </div>
           ) : null}
         </>
       )}

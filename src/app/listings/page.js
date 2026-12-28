@@ -98,22 +98,22 @@ function BrowseListingsContent() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">Browse Listings</h1>
-        <p className="mt-1 text-sm text-zinc-600">
+        <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">Browse Listings</h1>
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
           Search, filter, and sort verified pre-owned products.
         </p>
       </div>
 
       {/* Filters Bar */}
-      <div className="mb-8 rounded-2xl border border-[#e5e0d8] bg-white p-5 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-          <SlidersHorizontal className="h-4 w-4 text-[#0f3d3e]" />
+      <div className="mb-8 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 space-y-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-stone-100">
+          <SlidersHorizontal className="h-4 w-4 text-orange-600 dark:text-orange-400" />
           Search & Filters
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400 dark:text-stone-500" />
             <input
               type="text"
               value={search}
@@ -122,7 +122,7 @@ function BrowseListingsContent() {
                 setPage(1);
               }}
               placeholder="Title or keyword..."
-              className="w-full rounded-xl border border-[#e5e0d8] py-2 pl-9 pr-3 text-sm focus:border-[#0f3d3e] focus:outline-none"
+              className="w-full rounded-xl border border-stone-200 dark:border-stone-800 py-2 pl-9 pr-3 text-sm focus:border-orange-500 focus:outline-none"
             />
           </div>
 
@@ -132,7 +132,7 @@ function BrowseListingsContent() {
               setCategoryId(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm bg-white focus:border-[#0f3d3e] focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm bg-white focus:border-orange-500 focus:outline-none"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -148,7 +148,7 @@ function BrowseListingsContent() {
               setCondition(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm bg-white focus:border-[#0f3d3e] focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm bg-white focus:border-orange-500 focus:outline-none"
           >
             <option value="">Any Condition</option>
             {LISTING_CONDITIONS.map((c) => (
@@ -166,7 +166,7 @@ function BrowseListingsContent() {
               setPage(1);
             }}
             placeholder="Location (e.g. Dhaka)"
-            className="rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm focus:border-[#0f3d3e] focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
           />
 
           <input
@@ -178,7 +178,7 @@ function BrowseListingsContent() {
               setPage(1);
             }}
             placeholder="Min Price"
-            className="rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm focus:border-[#0f3d3e] focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
           />
 
           <input
@@ -190,7 +190,7 @@ function BrowseListingsContent() {
               setPage(1);
             }}
             placeholder="Max Price"
-            className="rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm focus:border-[#0f3d3e] focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
           />
 
           <select
@@ -199,7 +199,7 @@ function BrowseListingsContent() {
               setSort(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm bg-white focus:border-[#0f3d3e] focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm bg-white focus:border-orange-500 focus:outline-none"
           >
             <option value="newest">Newest First</option>
             <option value="price_asc">Price: Low to High</option>
@@ -210,7 +210,7 @@ function BrowseListingsContent() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-zinc-50"
           >
             <Filter className="h-4 w-4" />
             Reset Filters
@@ -235,7 +235,7 @@ function BrowseListingsContent() {
             <button
               type="button"
               onClick={handleReset}
-              className="rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white"
             >
               Clear Filters
             </button>
@@ -243,7 +243,7 @@ function BrowseListingsContent() {
         />
       ) : (
         <>
-          <p className="mb-4 text-xs font-medium text-zinc-500">
+          <p className="mb-4 text-xs font-medium text-stone-500 dark:text-stone-400">
             Showing {listings.length} of {meta.total} approved listing(s)
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -263,18 +263,18 @@ function BrowseListingsContent() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-[#e5e0d8] bg-white px-4 py-2 text-sm font-medium disabled:opacity-40"
+                className="rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-sm font-medium disabled:opacity-40"
               >
                 Previous
               </button>
-              <span className="px-3 text-sm text-zinc-700">
+              <span className="px-3 text-sm text-stone-700 dark:text-stone-300">
                 Page {meta.page} of {meta.totalPages}
               </span>
               <button
                 type="button"
                 disabled={page >= meta.totalPages}
                 onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
-                className="rounded-lg border border-[#e5e0d8] bg-white px-4 py-2 text-sm font-medium disabled:opacity-40"
+                className="rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-sm font-medium disabled:opacity-40"
               >
                 Next
               </button>

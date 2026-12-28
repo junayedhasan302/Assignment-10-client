@@ -21,6 +21,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
+import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
 
 function BuyerDashboardContent() {
   const searchParams = useSearchParams();
@@ -173,8 +174,8 @@ function BuyerDashboardContent() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900">Buyer Dashboard</h1>
-          <p className="text-sm text-zinc-600">Manage your orders, wishlist, reviews, and profile.</p>
+          <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Buyer Dashboard</h1>
+          <p className="text-sm text-stone-600 dark:text-stone-400">Manage your orders, wishlist, reviews, and profile.</p>
         </div>
         {user?.role === 'user' ? (
           <Link
@@ -187,7 +188,7 @@ function BuyerDashboardContent() {
         ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[#e5e0d8] pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-stone-200 dark:border-stone-800 pb-3">
         {tabs.map((t) => {
           const Icon = t.icon;
           return (
@@ -195,10 +196,10 @@ function BuyerDashboardContent() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f3d3e] ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
                 tab === t.id
-                  ? 'border-[#0f3d3e] bg-[#0f3d3e] text-white'
-                  : 'border-[#e5e0d8] bg-white text-zinc-700 hover:bg-zinc-50'
+                  ? 'border-orange-600 bg-orange-600 text-white'
+                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -217,35 +218,35 @@ function BuyerDashboardContent() {
           {tab === 'overview' && analytics ? (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-5">
-                  <p className="text-xs font-medium text-zinc-500">Total Orders</p>
-                  <p className="mt-2 text-2xl font-bold text-zinc-900">{analytics.totalOrders}</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5">
+                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Total Orders</p>
+                  <p className="mt-2 text-2xl font-bold text-stone-900 dark:text-stone-100">{analytics.totalOrders}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-5">
-                  <p className="text-xs font-medium text-zinc-500">Total Spent</p>
-                  <p className="mt-2 text-2xl font-bold text-[#0f3d3e]">{formatPrice(analytics.totalSpent)}</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5">
+                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Total Spent</p>
+                  <p className="mt-2 text-2xl font-bold text-orange-600 dark:text-orange-400">{formatPrice(analytics.totalSpent)}</p>
                 </div>
-                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-5">
-                  <p className="text-xs font-medium text-zinc-500">Wishlist Items</p>
-                  <p className="mt-2 text-2xl font-bold text-zinc-900">{analytics.wishlistCount}</p>
+                <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5">
+                  <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Wishlist Items</p>
+                  <p className="mt-2 text-2xl font-bold text-stone-900 dark:text-stone-100">{analytics.wishlistCount}</p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4">
-                <h2 className="text-base font-semibold text-zinc-900">Recent Orders</h2>
+              <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-4">
+                <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Recent Orders</h2>
                 {analytics.recentOrders?.length === 0 ? (
                   <EmptyState title="No orders yet" description="Browse approved listings to place your first order." />
                 ) : (
                   <div className="space-y-2.5">
                     {analytics.recentOrders.map((o) => (
-                      <div key={o._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-[#faf8f5] p-3.5 text-sm">
+                      <div key={o._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-100 dark:border-stone-800 bg-[#fffbf7] dark:bg-stone-950 p-3.5 text-sm">
                         <div>
-                          <p className="font-semibold text-zinc-900">{o.listingTitle}</p>
-                          <p className="text-xs text-zinc-500">{formatDate(o.createdAt)}</p>
+                          <p className="font-semibold text-stone-900 dark:text-stone-100">{o.listingTitle}</p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400">{formatDate(o.createdAt)}</p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="font-bold text-[#0f3d3e]">{formatPrice(o.amount)}</span>
-                          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium capitalize border border-zinc-200">
+                          <span className="font-bold text-orange-600 dark:text-orange-400">{formatPrice(o.amount)}</span>
+                          <span className="rounded-full bg-white dark:bg-stone-900 px-2.5 py-0.5 text-xs font-medium capitalize border border-stone-200 dark:border-stone-700">
                             {o.status}
                           </span>
                         </div>
@@ -255,15 +256,15 @@ function BuyerDashboardContent() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4">
-                <h2 className="text-base font-semibold text-zinc-900">Recent Reviews</h2>
+              <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-4">
+                <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Recent Reviews</h2>
                 {!analytics.recentReviews || analytics.recentReviews.length === 0 ? (
-                  <p className="text-xs text-zinc-500">No reviews submitted yet.</p>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">No reviews submitted yet.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {analytics.recentReviews.map((r) => (
-                      <div key={r._id} className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-[#faf8f5] p-3.5 text-sm">
-                        <p className="text-zinc-700 line-clamp-1">{r.comment || 'No comment provided.'}</p>
+                      <div key={r._id} className="flex items-center justify-between gap-3 rounded-xl border border-stone-100 dark:border-stone-800 bg-[#fffbf7] dark:bg-stone-950 p-3.5 text-sm">
+                        <p className="text-stone-700 dark:text-stone-300 line-clamp-1">{r.comment || 'No comment provided.'}</p>
                         <span className="text-xs font-semibold text-amber-600 shrink-0">{r.rating}/5</span>
                       </div>
                     ))}
@@ -279,13 +280,13 @@ function BuyerDashboardContent() {
                 <EmptyState title="No orders found" description="Your placed orders will appear here." />
               ) : (
                 orders.map((order) => (
-                  <div key={order._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div key={order._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <h3 className="font-semibold text-zinc-900">{order.listingTitle}</h3>
-                      <p className="text-xs text-zinc-500">
+                      <h3 className="font-semibold text-stone-900 dark:text-stone-100">{order.listingTitle}</h3>
+                      <p className="text-xs text-stone-500 dark:text-stone-400">
                         Order ID: {order._id} &middot; {formatDate(order.createdAt)}
                       </p>
-                      <p className="text-xs text-zinc-600">Shipping: {order.shippingAddress}</p>
+                      <p className="text-xs text-stone-600 dark:text-stone-400">Shipping: {order.shippingAddress}</p>
                       <div className="flex gap-2 pt-1">
                         <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize">
                           Order: {order.status}
@@ -297,13 +298,13 @@ function BuyerDashboardContent() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-bold text-[#0f3d3e] mr-2">
+                      <span className="text-base font-bold text-orange-600 dark:text-orange-400 mr-2">
                         {formatPrice(order.amount)}
                       </span>
                       <button
                         type="button"
                         onClick={() => openOrderDetails(order._id)}
-                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                        className="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-zinc-50"
                       >
                         Details
                       </button>
@@ -312,7 +313,7 @@ function BuyerDashboardContent() {
                           <button
                             type="button"
                             onClick={() => handlePayOrder(order._id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f3d3e] px-3 py-1.5 text-xs font-semibold text-white"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 px-3 py-1.5 text-xs font-semibold text-white"
                           >
                             <CreditCard className="h-3.5 w-3.5" />
                             Pay Now
@@ -359,12 +360,12 @@ function BuyerDashboardContent() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {wishlist.map((item) => (
-                  <div key={item._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex justify-between items-center gap-3">
+                  <div key={item._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex justify-between items-center gap-3">
                     <div>
-                      <Link href={`/listings/${item._id}`} className="font-semibold text-sm text-zinc-900 hover:text-[#0f3d3e]">
+                      <Link href={`/listings/${item._id}`} className="font-semibold text-sm text-stone-900 dark:text-stone-100 hover:text-orange-600 dark:text-orange-400">
                         {item.title}
                       </Link>
-                      <p className="text-xs font-bold text-[#0f3d3e] mt-1">{formatPrice(item.price)}</p>
+                      <p className="text-xs font-bold text-orange-600 dark:text-orange-400 mt-1">{formatPrice(item.price)}</p>
                     </div>
                     <button
                       type="button"
@@ -389,12 +390,12 @@ function BuyerDashboardContent() {
             ) : (
               <div className="space-y-3">
                 {reviews.map((rev) => (
-                  <div key={rev._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 space-y-1.5">
+                  <div key={rev._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-amber-600">Rating: {rev.rating}/5</span>
-                      <span className="text-xs text-zinc-400">{formatDate(rev.createdAt)}</span>
+                      <span className="text-xs text-stone-400 dark:text-stone-500">{formatDate(rev.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-zinc-700">{rev.comment || 'No comment.'}</p>
+                    <p className="text-sm text-stone-700 dark:text-stone-300">{rev.comment || 'No comment.'}</p>
                   </div>
                 ))}
               </div>
@@ -402,49 +403,54 @@ function BuyerDashboardContent() {
           ) : null}
 
           {tab === 'profile' ? (
-            <form onSubmit={handleSaveProfile} className="max-w-xl rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4">
-              <h2 className="text-lg font-semibold text-zinc-900">Profile Settings</h2>
+            <form onSubmit={handleSaveProfile} className="max-w-xl rounded-2xl border border-stone-200 bg-white p-6 space-y-5 dark:border-stone-800 dark:bg-stone-900">
+              <h2 className="font-heading text-lg font-bold text-stone-900 dark:text-stone-100">Profile Settings</h2>
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-2">
+                  Profile Photo
+                </label>
+                <ProfileImageUploader
+                  currentImage={user?.profileImage || ''}
+                  userName={user?.name || 'Buyer'}
+                  onUploaded={async (url) => {
+                    setProfileForm((p) => ({ ...p, profileImage: url }));
+                    await refreshUser(true);
+                    showToast('Profile photo updated.', 'success');
+                  }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   value={profileForm.name}
                   onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-stone-200 bg-white dark:bg-stone-900 px-3.5 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">Phone</label>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Phone</label>
                 <input
                   type="text"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-stone-200 bg-white dark:bg-stone-900 px-3.5 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">Shipping Address</label>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Shipping Address</label>
                 <input
                   type="text"
                   value={profileForm.address}
                   onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
-                  className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">Profile Image URL</label>
-                <input
-                  type="url"
-                  value={profileForm.profileImage}
-                  onChange={(e) => setProfileForm({ ...profileForm, profileImage: e.target.value })}
-                  className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl border border-stone-200 bg-white dark:bg-stone-900 px-3.5 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
                 />
               </div>
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
               >
                 {savingProfile ? 'Saving...' : 'Save Changes'}
               </button>
@@ -457,14 +463,14 @@ function BuyerDashboardContent() {
       {reviewTarget ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <form onSubmit={handleSubmitReview} className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4">
-            <h3 className="text-lg font-bold text-zinc-900">Review Order</h3>
-            <p className="text-xs text-zinc-500">{reviewTarget.listingTitle}</p>
+            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Review Order</h3>
+            <p className="text-xs text-stone-500 dark:text-stone-400">{reviewTarget.listingTitle}</p>
             <div>
               <label className="block text-xs font-semibold mb-1">Rating (1-5)</label>
               <select
                 value={reviewForm.rating}
                 onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
-                className="w-full rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm"
               >
                 {[5, 4, 3, 2, 1].map((n) => (
                   <option key={n} value={n}>{n} Stars</option>
@@ -477,14 +483,14 @@ function BuyerDashboardContent() {
                 rows={3}
                 value={reviewForm.comment}
                 onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
-                className="w-full rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setReviewTarget(null)} className="rounded-lg border px-4 py-2 text-xs font-semibold">
                 Cancel
               </button>
-              <button type="submit" className="rounded-lg bg-[#0f3d3e] px-4 py-2 text-xs font-semibold text-white">
+              <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 px-4 py-2 text-xs font-semibold text-white">
                 Submit Review
               </button>
             </div>
@@ -504,9 +510,9 @@ function BuyerDashboardContent() {
 
       {orderDetails?.order ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-4 shadow-xl">
-            <h3 className="text-lg font-bold text-zinc-900">Order Details</h3>
-            <div className="space-y-2 text-xs text-zinc-700">
+          <div className="w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-4 shadow-xl">
+            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Order Details</h3>
+            <div className="space-y-2 text-xs text-stone-700 dark:text-stone-300">
               <p><span className="font-semibold">Item:</span> {orderDetails.order.listingTitle}</p>
               <p><span className="font-semibold">Order ID:</span> <span className="font-mono">{orderDetails.order._id}</span></p>
               <p><span className="font-semibold">Amount:</span> {formatPrice(orderDetails.order.amount)}</p>
@@ -515,8 +521,8 @@ function BuyerDashboardContent() {
               <p><span className="font-semibold">Shipping Address:</span> {orderDetails.order.shippingAddress}</p>
               <p><span className="font-semibold">Placed On:</span> {formatDate(orderDetails.order.createdAt)}</p>
               {orderDetails.payment ? (
-                <div className="mt-3 rounded-xl bg-[#faf8f5] border border-[#e5e0d8] p-3 space-y-1">
-                  <p className="font-semibold text-zinc-900">Payment Record</p>
+                <div className="mt-3 rounded-xl bg-[#fffbf7] dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 space-y-1">
+                  <p className="font-semibold text-stone-900 dark:text-stone-100">Payment Record</p>
                   <p>Transaction: <span className="font-mono">{orderDetails.payment.transactionId}</span></p>
                   <p>Method: <span className="capitalize">{orderDetails.payment.method}</span></p>
                 </div>
@@ -526,7 +532,7 @@ function BuyerDashboardContent() {
               <button
                 type="button"
                 onClick={() => setOrderDetails(null)}
-                className="rounded-lg bg-[#0f3d3e] px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-lg bg-orange-600 hover:bg-orange-700 px-4 py-2 text-xs font-semibold text-white"
               >
                 Close
               </button>

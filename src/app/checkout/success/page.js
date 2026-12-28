@@ -54,20 +54,20 @@ function CheckoutSuccessContent() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16">
-      <div className="rounded-2xl border border-[#e5e0d8] bg-white p-8 text-center space-y-5 shadow-sm">
+      <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-8 text-center space-y-5 shadow-sm">
         {status === 'verifying' ? (
           <>
-            <Loader2 className="mx-auto h-12 w-12 animate-spin text-[#0f3d3e]" />
-            <h1 className="text-xl font-bold text-zinc-900">Verifying Payment...</h1>
-            <p className="text-sm text-zinc-600">{message}</p>
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-orange-600 dark:text-orange-400" />
+            <h1 className="text-xl font-bold text-stone-900 dark:text-stone-100">Verifying Payment...</h1>
+            <p className="text-sm text-stone-600 dark:text-stone-400">{message}</p>
           </>
         ) : status === 'confirmed' ? (
           <>
             <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-            <h1 className="text-2xl font-bold text-zinc-900">Order Confirmed</h1>
-            <p className="text-sm text-zinc-600">{message}</p>
+            <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Order Confirmed</h1>
+            <p className="text-sm text-stone-600 dark:text-stone-400">{message}</p>
             {order ? (
-              <div className="rounded-xl border border-[#e5e0d8] bg-[#faf8f5] p-4 text-left text-xs space-y-1.5">
+              <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#fffbf7] dark:bg-stone-950 p-4 text-left text-xs space-y-1.5">
                 <p><span className="font-semibold">Item:</span> {order.listingTitle}</p>
                 <p><span className="font-semibold">Amount:</span> {formatPrice(order.amount)}</p>
                 <p><span className="font-semibold">Order Status:</span> {order.status}</p>
@@ -75,10 +75,10 @@ function CheckoutSuccessContent() {
               </div>
             ) : null}
             <div className="flex justify-center gap-3 pt-2">
-              <Link href="/dashboard/user?tab=orders" className="rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white">
+              <Link href="/dashboard/user?tab=orders" className="rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white">
                 View My Orders
               </Link>
-              <Link href="/listings" className="rounded-xl border border-[#e5e0d8] px-5 py-2.5 text-sm font-semibold text-zinc-700">
+              <Link href="/listings" className="rounded-xl border border-stone-200 dark:border-stone-800 px-5 py-2.5 text-sm font-semibold text-stone-700 dark:text-stone-300">
                 Continue Browsing
               </Link>
             </div>
@@ -86,17 +86,17 @@ function CheckoutSuccessContent() {
         ) : (
           <>
             <XCircle className="mx-auto h-12 w-12 text-rose-600" />
-            <h1 className="text-xl font-bold text-zinc-900">Verification Incomplete</h1>
+            <h1 className="text-xl font-bold text-stone-900 dark:text-stone-100">Verification Incomplete</h1>
             <p className="text-sm text-rose-700">{message}</p>
             <div className="flex justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={verifyPayment}
-                className="rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Retry Verification
               </button>
-              <Link href="/dashboard/user?tab=orders" className="rounded-xl border border-[#e5e0d8] px-5 py-2.5 text-sm font-semibold text-zinc-700">
+              <Link href="/dashboard/user?tab=orders" className="rounded-xl border border-stone-200 dark:border-stone-800 px-5 py-2.5 text-sm font-semibold text-stone-700 dark:text-stone-300">
                 My Orders
               </Link>
             </div>
@@ -111,7 +111,7 @@ export default function CheckoutSuccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-zinc-500">
+        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-stone-500 dark:text-stone-400">
           Loading verification...
         </div>
       }

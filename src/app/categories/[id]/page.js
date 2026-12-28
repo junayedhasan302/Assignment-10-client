@@ -60,7 +60,7 @@ export default function CategoryDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
-      <Link href="/categories" className="inline-flex items-center gap-2 text-sm font-medium text-zinc-600 hover:text-zinc-900">
+      <Link href="/categories" className="inline-flex items-center gap-2 text-sm font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:text-stone-100">
         <ArrowLeft className="h-4 w-4" />
         All Categories
       </Link>
@@ -76,11 +76,11 @@ export default function CategoryDetailPage() {
       ) : (
         <>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+            <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
               {category?.name || 'Category'}
             </h1>
             {category?.description ? (
-              <p className="mt-1 text-sm text-zinc-600">{category.description}</p>
+              <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{category.description}</p>
             ) : null}
           </div>
 
@@ -89,7 +89,7 @@ export default function CategoryDetailPage() {
               title="No listings in this category yet"
               description="Check back soon or browse all marketplace listings."
               action={
-                <Link href="/listings" className="rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white">
+                <Link href="/listings" className="rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white">
                   Browse All Listings
                 </Link>
               }

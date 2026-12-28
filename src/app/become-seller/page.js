@@ -42,29 +42,29 @@ export default function BecomeSellerPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <div className="rounded-2xl border border-[#e5e0d8] bg-white p-8 space-y-6">
+      <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-8 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="rounded-xl bg-[#0f3d3e] p-3 text-white">
+          <div className="rounded-xl bg-orange-600 hover:bg-orange-700 p-3 text-white">
             <Store className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900">Become a Verified Seller</h1>
-            <p className="text-xs text-zinc-500">
+            <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Become a Verified Seller</h1>
+            <p className="text-xs text-stone-500 dark:text-stone-400">
               Submit your business details for admin approval before publishing listings.
             </p>
           </div>
         </div>
 
         {!isAuthenticated ? (
-          <div className="rounded-xl border border-[#e5e0d8] bg-[#faf8f5] p-6 space-y-3">
-            <p className="text-sm text-zinc-700">
+          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-[#fffbf7] dark:bg-stone-950 p-6 space-y-3">
+            <p className="text-sm text-stone-700 dark:text-stone-300">
               You can register directly as a Seller or sign in with an existing buyer account to apply.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/register" className="rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white">
+              <Link href="/register" className="rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white">
                 Register as Seller
               </Link>
-              <Link href="/login" className="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800">
+              <Link href="/login" className="rounded-xl border border-zinc-300 bg-white dark:bg-stone-900 px-5 py-2.5 text-sm font-semibold text-stone-800 dark:text-stone-200">
                 Sign In
               </Link>
             </div>
@@ -74,7 +74,7 @@ export default function BecomeSellerPage() {
             <p className="text-sm font-semibold text-emerald-900">
               Your seller account is approved!
             </p>
-            <Link href="/dashboard/seller" className="inline-block rounded-xl bg-[#0f3d3e] px-5 py-2.5 text-sm font-semibold text-white">
+            <Link href="/dashboard/seller" className="inline-block rounded-xl bg-orange-600 hover:bg-orange-700 px-5 py-2.5 text-sm font-semibold text-white">
               Go to Seller Dashboard
             </Link>
           </div>
@@ -86,35 +86,35 @@ export default function BecomeSellerPage() {
             </p>
           </div>
         ) : user?.role === 'admin' ? (
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-700">
+          <div className="rounded-xl border border-stone-200 dark:border-stone-700 bg-zinc-50 p-6 text-sm text-stone-700 dark:text-stone-300">
             Admin accounts manage seller applications from the Admin Dashboard.
           </div>
         ) : (
           <form onSubmit={handleApply} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1">Business Name</label>
+              <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Business Name</label>
               <input
                 type="text"
                 required
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="e.g. Dhaka Pre-Owned Electronics"
-                className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm focus:border-[#0f3d3e] focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1">Business Description</label>
+              <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">Business Description</label>
               <textarea
                 rows={3}
                 required
                 value={businessDescription}
                 onChange={(e) => setBusinessDescription(e.target.value)}
                 placeholder="Describe what pre-owned products you plan to sell..."
-                className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm focus:border-[#0f3d3e] focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
                 NID / Verification Document Reference
               </label>
               <input
@@ -122,13 +122,13 @@ export default function BecomeSellerPage() {
                 value={nidOrDocument}
                 onChange={(e) => setNidOrDocument(e.target.value)}
                 placeholder="Document reference or ID number"
-                className="w-full rounded-xl border border-[#e5e0d8] px-3.5 py-2.5 text-sm focus:border-[#0f3d3e] focus:outline-none"
+                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#0f3d3e] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0a2c2d] disabled:opacity-50"
+              className="rounded-xl bg-orange-600 hover:bg-orange-700 px-6 py-3 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : 'Submit Seller Application'}
             </button>
