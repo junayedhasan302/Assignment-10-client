@@ -37,7 +37,16 @@ function AdminDashboardContent() {
   const [error, setError] = useState('');
 
   const [userSearch, setUserSearch] = useState('');
+  const [sellerFilter, setSellerFilter] = useState('');
+  const [listingSearch, setListingSearch] = useState('');
+  const [listingStatus, setListingStatus] = useState('all');
+  const [listingSort, setListingSort] = useState('newest');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatus, setOrderStatus] = useState('');
+  const [orderStartDate, setOrderStartDate] = useState('');
+  const [orderEndDate, setOrderEndDate] = useState('');
   const [catForm, setCatForm] = useState({ name: '', description: '' });
+  const [editingCatId, setEditingCatId] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
 
   const loadData = useCallback(async () => {
@@ -48,9 +57,13 @@ function AdminDashboardContent() {
         apiFetch('/api/analytics/admin'),
         apiFetch(`/api/users?search=${encodeURIComponent(userSearch)}`),
         apiFetch('/api/seller-applications'),
-        apiFetch('/api/listings/admin/all'),
+        apiFetch(
+          `/api/listings/admin/all?search=${encodeURIComponent(listingSearch)}&status=${encodeURIComponent(listingStatus)}&sort=${encodeURIComponent(listingSort)}`
+        ),
         apiFetch('/api/categories?includeInactive=true'),
-        apiFetch('/api/orders'),
+        apiFetch(
+          `/api/orders?search=${encodeURIComponent(orderSearch)}&status=${encodeURIComponent(orderStatus)}&startDate=${encodeURIComponent(orderStartDate)}&endDate=${encodeURIComponent(orderEndDate)}`
+        ),
         apiFetch('/api/payments'),
         apiFetch('/api/reviews'),
       ]);
@@ -67,7 +80,7 @@ function AdminDashboardContent() {
     } finally {
       setLoading(false);
     }
-  }, [userSearch]);
+  }, [userSearch, listingSearch, listingStatus, listingSort, orderSearch, orderStatus, orderStartDate, orderEndDate]);
 
   useEffect(() => {
     Promise.resolve().then(() => loadData());
@@ -85,12 +98,20 @@ function AdminDashboardContent() {
     }
   };
 
-  const handleCreateCategory = async (e) => {
+  const handleSaveCategory = async (e) => {
     e.preventDefault();
-    await runAction(
-      () => apiFetch('/api/categories', { method: 'POST', body: catForm }),
-      'Category created.'
-    );
+    if (editingCatId) {
+      await runAction(
+        () => apiFetch(`/api/categories/${editingCatId}`, { method: 'PATCH', body: catForm }),
+        'Category updated.'
+      );
+      setEditingCatId(null);
+    } else {
+      await runAction(
+        () => apiFetch('/api/categories', { method: 'POST', body: catForm }),
+        'Category created.'
+      );
+    }
     setCatForm({ name: '', description: '' });
   };
 
@@ -273,67 +294,151 @@ function AdminDashboardContent() {
           ) : null}
 
           {tab === 'sellers' ? (
-            applications.length === 0 ? (
-              <EmptyState title="No seller applications" />
-            ) : (
+            <div className="space-y-8">
               <div className="space-y-3">
-                {applications.map((app) => (
-                  <div key={app._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <p className="font-semibold text-zinc-900">{app.businessName}</p>
-                      <p className="text-xs text-zinc-600 mt-0.5">{app.businessDescription}</p>
-                      <p className="text-[11px] text-zinc-400 mt-1">
-                        Status: <span className="capitalize font-semibold">{app.status}</span> &middot; {formatDate(app.createdAt)}
-                      </p>
-                    </div>
-                    {app.status === 'pending' ? (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            runAction(
-                              () =>
-                                apiFetch(`/api/seller-applications/${app._id}/review`, {
-                                  method: 'PATCH',
-                                  body: { status: 'approved' },
-                                }),
-                              'Seller application approved.'
-                            )
-                          }
-                          className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white"
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            runAction(
-                              () =>
-                                apiFetch(`/api/seller-applications/${app._id}/review`, {
-                                  method: 'PATCH',
-                                  body: { status: 'rejected' },
-                                }),
-                              'Seller application rejected.'
-                            )
-                          }
-                          className="rounded-lg border border-rose-200 px-3.5 py-1.5 text-xs font-semibold text-rose-600"
-                        >
-                          Reject
-                        </button>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-base font-semibold text-zinc-900">Sellers Directory</h2>
+                  <select
+                    value={sellerFilter}
+                    onChange={(e) => setSellerFilter(e.target.value)}
+                    className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-1.5 text-xs"
+                  >
+                    <option value="">All Seller Statuses</option>
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected / Suspended</option>
+                  </select>
+                </div>
+                {users
+                  .filter((u) => u.role === 'seller' && (!sellerFilter || u.sellerStatus === sellerFilter))
+                  .map((s) => {
+                    const sid = s._id || s.id;
+                    return (
+                      <div key={sid} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-sm text-zinc-900">{s.businessName || s.name}</p>
+                          <p className="text-xs text-zinc-500">
+                            {s.email} &middot; Status: <span className="capitalize font-semibold">{s.sellerStatus}</span>
+                          </p>
+                        </div>
+                        {s.sellerStatus === 'approved' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmState({
+                                title: 'Suspend Seller',
+                                description: `Suspend seller privileges for ${s.businessName || s.email}?`,
+                                onConfirm: () =>
+                                  runAction(
+                                    () => apiFetch(`/api/users/${sid}/suspend-seller`, { method: 'PATCH' }),
+                                    'Seller suspended.'
+                                  ),
+                              })
+                            }
+                            className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600"
+                          >
+                            Suspend Seller
+                          </button>
+                        ) : null}
                       </div>
-                    ) : null}
-                  </div>
-                ))}
+                    );
+                  })}
               </div>
-            )
+
+              <div className="space-y-3">
+                <h2 className="text-base font-semibold text-zinc-900">Seller Applications</h2>
+                {applications.length === 0 ? (
+                  <EmptyState title="No seller applications" />
+                ) : (
+                  applications.map((app) => (
+                    <div key={app._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <p className="font-semibold text-zinc-900">{app.businessName}</p>
+                        <p className="text-xs text-zinc-600 mt-0.5">{app.businessDescription}</p>
+                        <p className="text-[11px] text-zinc-400 mt-1">
+                          Status: <span className="capitalize font-semibold">{app.status}</span> &middot; {formatDate(app.createdAt)}
+                        </p>
+                      </div>
+                      {app.status === 'pending' ? (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runAction(
+                                () =>
+                                  apiFetch(`/api/seller-applications/${app._id}/review`, {
+                                    method: 'PATCH',
+                                    body: { status: 'approved' },
+                                  }),
+                                'Seller application approved.'
+                              )
+                            }
+                            className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runAction(
+                                () =>
+                                  apiFetch(`/api/seller-applications/${app._id}/review`, {
+                                    method: 'PATCH',
+                                    body: { status: 'rejected' },
+                                  }),
+                                'Seller application rejected.'
+                              )
+                            }
+                            className="rounded-lg border border-rose-200 px-3.5 py-1.5 text-xs font-semibold text-rose-600"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           ) : null}
 
           {tab === 'listings' ? (
-            listings.length === 0 ? (
-              <EmptyState title="No listings found" />
-            ) : (
-              <div className="space-y-3">
-                {listings.map((item) => (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-3">
+                <input
+                  type="text"
+                  value={listingSearch}
+                  onChange={(e) => setListingSearch(e.target.value)}
+                  placeholder="Search listings..."
+                  className="w-full sm:w-64 rounded-xl border border-[#e5e0d8] bg-white px-3.5 py-2 text-xs"
+                />
+                <select
+                  value={listingStatus}
+                  onChange={(e) => setListingStatus(e.target.value)}
+                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="removed">Removed</option>
+                </select>
+                <select
+                  value={listingSort}
+                  onChange={(e) => setListingSort(e.target.value)}
+                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="price_asc">Price Low-High</option>
+                  <option value="price_desc">Price High-Low</option>
+                  <option value="popular">Most Viewed</option>
+                </select>
+              </div>
+              {listings.length === 0 ? (
+                <EmptyState title="No listings found" />
+              ) : (
+                <div className="space-y-3">
+                  {listings.map((item) => (
                   <div key={item._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <p className="font-semibold text-zinc-900">{item.title}</p>
@@ -415,14 +520,15 @@ function AdminDashboardContent() {
                     </div>
                   </div>
                 ))}
-              </div>
-            )
+                </div>
+              )}
+            </div>
           ) : null}
 
           {tab === 'categories' ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <form onSubmit={handleCreateCategory} className="lg:col-span-4 rounded-2xl border border-[#e5e0d8] bg-white p-5 space-y-3">
-                <h2 className="text-base font-semibold">Add Category</h2>
+              <form onSubmit={handleSaveCategory} className="lg:col-span-4 rounded-2xl border border-[#e5e0d8] bg-white p-5 space-y-3">
+                <h2 className="text-base font-semibold">{editingCatId ? 'Edit Category' : 'Add Category'}</h2>
                 <input
                   type="text"
                   required
@@ -438,9 +544,23 @@ function AdminDashboardContent() {
                   placeholder="Description"
                   className="w-full rounded-xl border border-[#e5e0d8] px-3 py-2 text-sm"
                 />
-                <button type="submit" className="w-full rounded-xl bg-[#0f3d3e] py-2.5 text-xs font-semibold text-white">
-                  Create Category
-                </button>
+                <div className="flex gap-2">
+                  <button type="submit" className="flex-1 rounded-xl bg-[#0f3d3e] py-2.5 text-xs font-semibold text-white">
+                    {editingCatId ? 'Update Category' : 'Create Category'}
+                  </button>
+                  {editingCatId ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCatId(null);
+                        setCatForm({ name: '', description: '' });
+                      }}
+                      className="rounded-xl border px-3 py-2.5 text-xs font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  ) : null}
+                </div>
               </form>
 
               <div className="lg:col-span-8 space-y-2.5">
@@ -450,23 +570,35 @@ function AdminDashboardContent() {
                       <p className="font-semibold text-sm text-zinc-900">{cat.name}</p>
                       <p className="text-xs text-zinc-500">{cat.description || 'No description'}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setConfirmState({
-                          title: 'Delete Category',
-                          description: `Delete "${cat.name}"? Categories with attached listings cannot be deleted.`,
-                          onConfirm: () =>
-                            runAction(
-                              () => apiFetch(`/api/categories/${cat._id}`, { method: 'DELETE' }),
-                              'Category deleted.'
-                            ),
-                        })
-                      }
-                      className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600"
-                    >
-                      Delete
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCatId(cat._id);
+                          setCatForm({ name: cat.name, description: cat.description || '' });
+                        }}
+                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmState({
+                            title: 'Delete Category',
+                            description: `Delete "${cat.name}"? Categories with attached listings cannot be deleted.`,
+                            onConfirm: () =>
+                              runAction(
+                                () => apiFetch(`/api/categories/${cat._id}`, { method: 'DELETE' }),
+                                'Category deleted.'
+                              ),
+                          })
+                        }
+                        className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -474,11 +606,46 @@ function AdminDashboardContent() {
           ) : null}
 
           {tab === 'orders' ? (
-            orders.length === 0 ? (
-              <EmptyState title="No orders yet" />
-            ) : (
-              <div className="space-y-3">
-                {orders.map((o) => (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-3">
+                <input
+                  type="text"
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  placeholder="Search order ID, item, or user ID..."
+                  className="w-full sm:w-64 rounded-xl border border-[#e5e0d8] bg-white px-3.5 py-2 text-xs"
+                />
+                <select
+                  value={orderStatus}
+                  onChange={(e) => setOrderStatus(e.target.value)}
+                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+                <input
+                  type="date"
+                  value={orderStartDate}
+                  onChange={(e) => setOrderStartDate(e.target.value)}
+                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                />
+                <input
+                  type="date"
+                  value={orderEndDate}
+                  onChange={(e) => setOrderEndDate(e.target.value)}
+                  className="rounded-xl border border-[#e5e0d8] bg-white px-3 py-2 text-xs"
+                />
+              </div>
+              {orders.length === 0 ? (
+                <EmptyState title="No orders yet" />
+              ) : (
+                <div className="space-y-3">
+                  {orders.map((o) => (
                   <div key={o._id} className="rounded-2xl border border-[#e5e0d8] bg-white p-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="font-semibold text-sm text-zinc-900">{o.listingTitle}</p>
@@ -510,8 +677,9 @@ function AdminDashboardContent() {
                     </div>
                   </div>
                 ))}
-              </div>
-            )
+                </div>
+              )}
+            </div>
           ) : null}
 
           {tab === 'transactions' ? (
