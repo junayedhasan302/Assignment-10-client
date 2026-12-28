@@ -145,7 +145,7 @@ export default function Select({
       {open ? (
         <ul
           role="listbox"
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 min-w-[160px] overflow-y-auto rounded-xl border border-stone-200 bg-white p-1 shadow-xl dark:border-stone-700 dark:bg-stone-900"
+          className="absolute left-0 right-0 z-50 mt-1.5 max-h-72 min-w-[160px] overflow-y-auto rounded-xl border border-stone-200 bg-white p-1 shadow-xl dark:border-stone-700 dark:bg-stone-900 dark:[color-scheme:dark]"
         >
           {options.length === 0 ? (
             <li className="px-3 py-2 text-xs text-stone-500 dark:text-stone-400">
@@ -170,8 +170,8 @@ export default function Select({
                       : isSelected
                         ? 'bg-orange-600 font-semibold text-white dark:bg-orange-500'
                         : isHighlighted
-                          ? 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300'
-                          : 'text-stone-800 hover:bg-orange-50 hover:text-orange-700 dark:text-stone-200 dark:hover:bg-orange-950/40 dark:hover:text-orange-300'
+                          ? 'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200'
+                          : 'text-stone-800 hover:bg-orange-100 hover:text-orange-800 dark:text-stone-200 dark:hover:bg-orange-950/60 dark:hover:text-orange-200'
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
