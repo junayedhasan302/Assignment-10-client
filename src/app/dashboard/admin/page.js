@@ -70,7 +70,7 @@ function AdminDashboardContent() {
   }, [userSearch]);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   const runAction = async (fn, successMsg) => {

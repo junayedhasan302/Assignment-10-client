@@ -80,18 +80,20 @@ function SellerDashboardContent() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   useEffect(() => {
     if (user) {
-      setProfileForm({
-        name: user.name || '',
-        phone: user.phone || '',
-        address: user.address || '',
-        businessName: user.businessName || '',
-        businessDescription: user.businessDescription || '',
-      });
+      Promise.resolve().then(() =>
+        setProfileForm({
+          name: user.name || '',
+          phone: user.phone || '',
+          address: user.address || '',
+          businessName: user.businessName || '',
+          businessDescription: user.businessDescription || '',
+        })
+      );
     }
   }, [user]);
 

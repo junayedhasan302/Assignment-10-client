@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!sessionPending) {
-      refreshUser();
+      Promise.resolve().then(() => refreshUser());
     }
   }, [sessionPending, refreshUser]);
 

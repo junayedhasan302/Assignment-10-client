@@ -43,10 +43,12 @@ function CheckoutSuccessContent() {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      verifyPayment();
+      Promise.resolve().then(() => verifyPayment());
     } else if (!authLoading && !isAuthenticated) {
-      setStatus('error');
-      setMessage('Please sign in to verify your payment.');
+      Promise.resolve().then(() => {
+        setStatus('error');
+        setMessage('Please sign in to verify your payment.');
+      });
     }
   }, [authLoading, isAuthenticated, verifyPayment]);
 

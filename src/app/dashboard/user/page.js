@@ -64,17 +64,19 @@ function BuyerDashboardContent() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   useEffect(() => {
     if (user) {
-      setProfileForm({
-        name: user.name || '',
-        phone: user.phone || '',
-        address: user.address || '',
-        profileImage: user.profileImage || '',
-      });
+      Promise.resolve().then(() =>
+        setProfileForm({
+          name: user.name || '',
+          phone: user.phone || '',
+          address: user.address || '',
+          profileImage: user.profileImage || '',
+        })
+      );
     }
   }, [user]);
 
@@ -95,7 +97,7 @@ function BuyerDashboardContent() {
         body: { orderId },
       });
       if (res.data?.checkoutUrl) {
-        window.location.href = res.data.checkoutUrl;
+        window.location.assign(res.data.checkoutUrl);
       }
     } catch (err) {
       showToast(err.message, 'error');

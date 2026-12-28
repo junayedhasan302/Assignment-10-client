@@ -64,7 +64,7 @@ function BrowseListingsContent() {
   }, [search, categoryId, minPrice, maxPrice, condition, location, sort, page]);
 
   useEffect(() => {
-    fetchListings();
+    Promise.resolve().then(() => fetchListings());
   }, [fetchListings]);
 
   const handleReset = () => {

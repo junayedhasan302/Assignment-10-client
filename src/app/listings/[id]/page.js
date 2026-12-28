@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -50,12 +51,12 @@ export default function ListingDetailsPage() {
   }, [id]);
 
   useEffect(() => {
-    loadDetails();
+    Promise.resolve().then(() => loadDetails());
   }, [loadDetails]);
 
   useEffect(() => {
     if (user?.address && !shippingAddress) {
-      setShippingAddress(user.address);
+      Promise.resolve().then(() => setShippingAddress(user.address));
     }
   }, [user, shippingAddress]);
 
@@ -94,7 +95,7 @@ export default function ListingDetailsPage() {
         },
       });
       if (res.data?.checkoutUrl) {
-        window.location.href = res.data.checkoutUrl;
+        window.location.assign(res.data.checkoutUrl);
       } else {
         showToast('Checkout session created, but no redirect URL was returned.', 'error');
       }
@@ -139,9 +140,15 @@ export default function ListingDetailsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Image & Description */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-[#e5e0d8] bg-white aspect-[4/3]">
+          <div className="relative overflow-hidden rounded-2xl border border-[#e5e0d8] bg-white aspect-[4/3]">
             {listing.images?.[0] ? (
-              <img src={listing.images[0]} alt={listing.title} className="h-full w-full object-cover" />
+              <Image
+                src={listing.images[0]}
+                alt={listing.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-cover"
+              />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-zinc-100 text-sm text-zinc-500">
                 No Image Provided

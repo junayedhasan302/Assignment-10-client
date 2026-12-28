@@ -47,7 +47,7 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    loadHomeData();
+    Promise.resolve().then(() => loadHomeData());
   }, []);
 
   const handleToggleWishlist = async (listingId) => {

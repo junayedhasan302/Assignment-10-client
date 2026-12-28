@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Eye, Heart, MapPin, Sparkles } from 'lucide-react';
 import { formatPrice } from '@/lib/config';
@@ -12,10 +13,12 @@ export default function ListingCard({ listing, isWishlisted = false, onToggleWis
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
         <Link href={`/listings/${listing._id}`} className="block h-full w-full">
           {imageUrl ? (
-            <img
+            <Image
               src={imageUrl}
               alt={listing.title}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              fill
+              sizes="(max-width: 768px) 100vw, 25vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-100 to-stone-200 text-xs font-medium text-zinc-500">

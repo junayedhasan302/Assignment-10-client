@@ -25,7 +25,7 @@ export default function CategoriesPage() {
   };
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(() => load());
   }, []);
 
   return (
