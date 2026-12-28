@@ -28,6 +28,7 @@ function AdminDashboardContent() {
   const [tab, setTab] = useState(searchParams.get('tab') || 'overview');
   const [analytics, setAnalytics] = useState(null);
   const [users, setUsers] = useState([]);
+  const [sellerStats, setSellerStats] = useState([]);
   const [applications, setApplications] = useState([]);
   const [listings, setListings] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -54,9 +55,10 @@ function AdminDashboardContent() {
     setLoading(true);
     setError('');
     try {
-      const [an, us, app, li, cat, ord, tx, rev] = await Promise.all([
+      const [an, us, ss, app, li, cat, ord, tx, rev] = await Promise.all([
         apiFetch('/api/analytics/admin'),
         apiFetch(`/api/users?search=${encodeURIComponent(userSearch)}`),
+        apiFetch('/api/users/sellers/stats'),
         apiFetch('/api/seller-applications'),
         apiFetch(
           `/api/listings/admin/all?search=${encodeURIComponent(listingSearch)}&status=${encodeURIComponent(listingStatus)}&sort=${encodeURIComponent(listingSort)}`
@@ -70,6 +72,7 @@ function AdminDashboardContent() {
       ]);
       setAnalytics(an.data);
       setUsers(us.data?.users || []);
+      setSellerStats(ss.data?.sellers || []);
       setApplications(app.data?.applications || []);
       setListings(li.data?.listings || []);
       setCategories(cat.data?.categories || []);
@@ -303,8 +306,8 @@ function AdminDashboardContent() {
                     <option value="rejected">Rejected / Suspended</option>
                   </select>
                 </div>
-                {users
-                  .filter((u) => u.role === 'seller' && (!sellerFilter || u.sellerStatus === sellerFilter))
+                {sellerStats
+                  .filter((u) => !sellerFilter || u.sellerStatus === sellerFilter)
                   .map((s) => {
                     const sid = s._id || s.id;
                     return (
@@ -313,6 +316,7 @@ function AdminDashboardContent() {
                           <p className="font-semibold text-sm text-zinc-900">{s.businessName || s.name}</p>
                           <p className="text-xs text-zinc-500">
                             {s.email} &middot; Status: <span className="capitalize font-semibold">{s.sellerStatus}</span>
+                            {' · '}Listings: {s.totalListings || 0} &middot; Sales: {s.totalOrders || 0} &middot; Revenue: {formatPrice(s.totalRevenue || 0)}
                           </p>
                         </div>
                         {s.sellerStatus === 'approved' ? (
