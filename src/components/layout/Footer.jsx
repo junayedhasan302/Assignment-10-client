@@ -24,9 +24,12 @@ export default function Footer() {
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0f3d3e] text-white font-bold text-sm">
-                A10
+                KB
               </span>
-              <span className="text-lg font-bold text-white">{APP_CONFIG.name}</span>
+              <span className="flex flex-col leading-none">
+                <span className="text-lg font-bold text-white">{APP_CONFIG.name}</span>
+                <span className="text-[11px] text-zinc-400">{APP_CONFIG.bengaliName}</span>
+              </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">
               {APP_CONFIG.tagline}. Moderated listings, verified community sellers, and secure Stripe checkout.
@@ -99,7 +102,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-amber-500 shrink-0" />
-                <span>support@assignment10.local</span>
+                <span>support@kena-becha.local</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-amber-500 shrink-0" />

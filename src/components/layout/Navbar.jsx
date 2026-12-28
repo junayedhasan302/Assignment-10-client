@@ -56,9 +56,12 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0f3d3e] text-white font-bold text-sm tracking-tight">
-            A10
+            KB
           </span>
-          <span className="text-lg font-bold tracking-tight text-zinc-900">{APP_CONFIG.name}</span>
+          <span className="flex flex-col leading-none">
+            <span className="text-lg font-bold tracking-tight text-zinc-900">{APP_CONFIG.name}</span>
+            <span className="text-[10px] font-medium text-zinc-500">{APP_CONFIG.bengaliName}</span>
+          </span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-zinc-700">

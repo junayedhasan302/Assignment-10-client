@@ -73,9 +73,9 @@ export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-12">
       <div className="rounded-2xl border border-[#e5e0d8] bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-zinc-900">Create Account</h1>
+        <h1 className="text-2xl font-bold text-zinc-900">Join kena-becha (কেনা-বেচা)</h1>
         <p className="mt-1 text-xs text-zinc-500">
-          Join as a Buyer (active immediately) or apply as a Seller (pending admin approval).
+          Create a Buyer account (active immediately) or apply as a Seller (pending admin approval).
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3">

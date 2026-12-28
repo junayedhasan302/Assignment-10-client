@@ -1,6 +1,6 @@
-# Assignment-10 Frontend (`client/`)
+# kena-becha (কেনা-বেচা) Frontend (`client/`)
 
-Next.js App Router (JavaScript) frontend for the **Assignment-10** community Buy & Sell Marketplace.
+Next.js App Router (JavaScript) frontend for **kena-becha (কেনা-বেচা)** (Assignment-10 community Buy & Sell Marketplace).
 
 ## Stack
 - Next.js `16.5.3` (App Router, JavaScript, Turbopack)

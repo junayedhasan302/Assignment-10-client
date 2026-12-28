@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: `${APP_CONFIG.name} — ${APP_CONFIG.tagline}`,
-  description: APP_CONFIG.tagline,
+  title: `${APP_CONFIG.name} (${APP_CONFIG.bengaliName}) — ${APP_CONFIG.tagline}`,
+  description: `${APP_CONFIG.name} (${APP_CONFIG.bengaliName}) — ${APP_CONFIG.tagline}`,
 };
 
 export default function RootLayout({ children }) {

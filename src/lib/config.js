@@ -1,5 +1,6 @@
 export const APP_CONFIG = {
-  name: process.env.NEXT_PUBLIC_APP_NAME || 'Assignment-10',
+  name: process.env.NEXT_PUBLIC_APP_NAME || 'kena-becha',
+  bengaliName: 'কেনা-বেচা',
   tagline: 'Trusted Community Marketplace for Pre-Owned Goods',
   apiUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
   authUrl: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',

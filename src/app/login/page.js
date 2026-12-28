@@ -60,8 +60,8 @@ export default function LoginPage() {
             <LogIn className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-zinc-900">Sign In</h1>
-            <p className="text-xs text-zinc-500">Access your buyer, seller, or admin dashboard</p>
+            <h1 className="text-xl font-bold text-zinc-900">Sign In to kena-becha</h1>
+            <p className="text-xs text-zinc-500">কেনা-বেচা &middot; Access your buyer, seller, or admin dashboard</p>
           </div>
         </div>
 

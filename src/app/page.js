@@ -80,7 +80,7 @@ export default function HomePage() {
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-[#0f3d3e]">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Moderated Pre-Owned Community Marketplace
+                kena-becha (কেনা-বেচা) · Moderated Community Marketplace
               </span>
 
               <h1 className="text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl leading-[1.1]">

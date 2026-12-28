@@ -7,10 +7,10 @@ export default function AboutPage() {
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
-          About {APP_CONFIG.name}
+          About {APP_CONFIG.name} ({APP_CONFIG.bengaliName})
         </h1>
         <p className="text-base text-zinc-600 leading-relaxed max-w-3xl">
-          {APP_CONFIG.name} is a community-driven marketplace for buying and selling quality
+          {APP_CONFIG.name} ({APP_CONFIG.bengaliName}) is a community-driven marketplace for buying and selling quality
           pre-owned products. Built with a moderation-first workflow, every seller application and
           listing is reviewed before reaching buyers.
         </p>

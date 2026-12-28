@@ -29,7 +29,7 @@ export default function ContactPage() {
             </p>
             <p className="flex items-center gap-2.5">
               <Mail className="h-4 w-4 text-[#0f3d3e]" />
-              support@assignment10.local
+              support@kena-becha.local
             </p>
             <p className="flex items-center gap-2.5">
               <Phone className="h-4 w-4 text-[#0f3d3e]" />
