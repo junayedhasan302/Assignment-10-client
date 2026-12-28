@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import ListingCard from '@/components/marketplace/ListingCard';
 import { ListingCardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
+import Select from '@/components/ui/Select';
 
 function BrowseListingsContent() {
   const searchParams = useSearchParams();
@@ -122,41 +123,35 @@ function BrowseListingsContent() {
                 setPage(1);
               }}
               placeholder="Title or keyword..."
-              className="w-full rounded-xl border border-stone-200 dark:border-stone-800 py-2 pl-9 pr-3 text-sm focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 py-2 pl-9 pr-3 text-sm text-stone-900 dark:text-stone-100 focus:border-orange-500 focus:outline-none"
             />
           </div>
 
-          <select
+          <Select
+            ariaLabel="Filter by category"
             value={categoryId}
-            onChange={(e) => {
-              setCategoryId(e.target.value);
+            onChange={(val) => {
+              setCategoryId(val);
               setPage(1);
             }}
-            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm bg-white focus:border-orange-500 focus:outline-none"
-          >
-            <option value="">All Categories</option>
-            {categories.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'All Categories' },
+              ...categories.map((c) => ({ value: c._id, label: c.name })),
+            ]}
+          />
 
-          <select
+          <Select
+            ariaLabel="Filter by condition"
             value={condition}
-            onChange={(e) => {
-              setCondition(e.target.value);
+            onChange={(val) => {
+              setCondition(val);
               setPage(1);
             }}
-            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm bg-white focus:border-orange-500 focus:outline-none"
-          >
-            <option value="">Any Condition</option>
-            {LISTING_CONDITIONS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Any Condition' },
+              ...LISTING_CONDITIONS,
+            ]}
+          />
 
           <input
             type="text"
@@ -166,7 +161,7 @@ function BrowseListingsContent() {
               setPage(1);
             }}
             placeholder="Location (e.g. Dhaka)"
-            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-stone-100 focus:border-orange-500 focus:outline-none"
           />
 
           <input
@@ -178,7 +173,7 @@ function BrowseListingsContent() {
               setPage(1);
             }}
             placeholder="Min Price"
-            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-stone-100 focus:border-orange-500 focus:outline-none"
           />
 
           <input
@@ -190,27 +185,28 @@ function BrowseListingsContent() {
               setPage(1);
             }}
             placeholder="Max Price"
-            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
+            className="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-stone-100 focus:border-orange-500 focus:outline-none"
           />
 
-          <select
+          <Select
+            ariaLabel="Sort listings"
             value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
+            onChange={(val) => {
+              setSort(val);
               setPage(1);
             }}
-            className="rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm bg-white focus:border-orange-500 focus:outline-none"
-          >
-            <option value="newest">Newest First</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="popular">Most Viewed</option>
-          </select>
+            options={[
+              { value: 'newest', label: 'Newest First' },
+              { value: 'price_asc', label: 'Price: Low to High' },
+              { value: 'price_desc', label: 'Price: High to Low' },
+              { value: 'popular', label: 'Most Viewed' },
+            ]}
+          />
 
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-zinc-50"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 dark:border-stone-700 px-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800"
           >
             <Filter className="h-4 w-4" />
             Reset Filters

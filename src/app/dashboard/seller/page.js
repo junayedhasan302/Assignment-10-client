@@ -22,6 +22,7 @@ import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AnalyticsBars from '@/components/ui/AnalyticsBars';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
+import Select from '@/components/ui/Select';
 
 function SellerDashboardContent() {
   const searchParams = useSearchParams();
@@ -351,30 +352,24 @@ function SellerDashboardContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Category</label>
-                  <select
+                  <label className="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">Category</label>
+                  <Select
                     required
+                    ariaLabel="Listing category"
+                    placeholder="Select category"
                     value={form.categoryId}
-                    onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                    className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 text-sm bg-white"
-                  >
-                    <option value="">Select category</option>
-                    {categories.map((c) => (
-                      <option key={c._id} value={c._id}>{c.name}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, categoryId: val })}
+                    options={categories.map((c) => ({ value: c._id, label: c.name }))}
+                  />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1">Condition</label>
-                  <select
+                  <label className="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">Condition</label>
+                  <Select
+                    ariaLabel="Listing condition"
                     value={form.condition}
-                    onChange={(e) => setForm({ ...form, condition: e.target.value })}
-                    className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3.5 py-2.5 text-sm bg-white"
-                  >
-                    {LISTING_CONDITIONS.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, condition: val })}
+                    options={LISTING_CONDITIONS}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold mb-1">Price (BDT)</label>

@@ -23,6 +23,7 @@ import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AnalyticsBars from '@/components/ui/AnalyticsBars';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
+import Select from '@/components/ui/Select';
 
 function AdminDashboardContent() {
   const searchParams = useSearchParams();
@@ -300,16 +301,19 @@ function AdminDashboardContent() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Sellers Directory</h2>
-                  <select
+                  <Select
+                    size="sm"
+                    ariaLabel="Filter sellers by status"
                     value={sellerFilter}
-                    onChange={(e) => setSellerFilter(e.target.value)}
-                    className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-1.5 text-xs"
-                  >
-                    <option value="">All Seller Statuses</option>
-                    <option value="approved">Approved</option>
-                    <option value="pending">Pending</option>
-                    <option value="rejected">Rejected / Suspended</option>
-                  </select>
+                    onChange={setSellerFilter}
+                    className="w-48"
+                    options={[
+                      { value: '', label: 'All Seller Statuses' },
+                      { value: 'approved', label: 'Approved' },
+                      { value: 'pending', label: 'Pending' },
+                      { value: 'rejected', label: 'Rejected / Suspended' },
+                    ]}
+                  />
                 </div>
                 {sellerStats
                   .filter((u) => !sellerFilter || u.sellerStatus === sellerFilter)
@@ -415,27 +419,33 @@ function AdminDashboardContent() {
                   placeholder="Search listings..."
                   className="w-full sm:w-64 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3.5 py-2 text-xs"
                 />
-                <select
+                <Select
+                  size="sm"
+                  ariaLabel="Filter listings by status"
                   value={listingStatus}
-                  onChange={(e) => setListingStatus(e.target.value)}
-                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                  <option value="removed">Removed</option>
-                </select>
-                <select
+                  onChange={setListingStatus}
+                  className="w-40"
+                  options={[
+                    { value: 'all', label: 'All Statuses' },
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'approved', label: 'Approved' },
+                    { value: 'rejected', label: 'Rejected' },
+                    { value: 'removed', label: 'Removed' },
+                  ]}
+                />
+                <Select
+                  size="sm"
+                  ariaLabel="Sort admin listings"
                   value={listingSort}
-                  onChange={(e) => setListingSort(e.target.value)}
-                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="price_asc">Price Low-High</option>
-                  <option value="price_desc">Price High-Low</option>
-                  <option value="popular">Most Viewed</option>
-                </select>
+                  onChange={setListingSort}
+                  className="w-44"
+                  options={[
+                    { value: 'newest', label: 'Newest First' },
+                    { value: 'price_asc', label: 'Price Low-High' },
+                    { value: 'price_desc', label: 'Price High-Low' },
+                    { value: 'popular', label: 'Most Viewed' },
+                  ]}
+                />
               </div>
               {listings.length === 0 ? (
                 <EmptyState title="No listings found" />
@@ -618,19 +628,22 @@ function AdminDashboardContent() {
                   placeholder="Search order ID, item, or user ID..."
                   className="w-full sm:w-64 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3.5 py-2 text-xs"
                 />
-                <select
+                <Select
+                  size="sm"
+                  ariaLabel="Filter orders by status"
                   value={orderStatus}
-                  onChange={(e) => setOrderStatus(e.target.value)}
-                  className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-3 py-2 text-xs"
-                >
-                  <option value="">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="shipped">Shipped</option>
-                  <option value="delivered">Delivered</option>
-                  <option value="cancelled">Cancelled</option>
-                  <option value="refunded">Refunded</option>
-                </select>
+                  onChange={setOrderStatus}
+                  className="w-40"
+                  options={[
+                    { value: '', label: 'All Statuses' },
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'confirmed', label: 'Confirmed' },
+                    { value: 'shipped', label: 'Shipped' },
+                    { value: 'delivered', label: 'Delivered' },
+                    { value: 'cancelled', label: 'Cancelled' },
+                    { value: 'refunded', label: 'Refunded' },
+                  ]}
+                />
                 <input
                   type="date"
                   value={orderStartDate}

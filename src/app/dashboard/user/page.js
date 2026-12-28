@@ -22,6 +22,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
+import Select from '@/components/ui/Select';
 
 function BuyerDashboardContent() {
   const searchParams = useSearchParams();
@@ -466,16 +467,13 @@ function BuyerDashboardContent() {
             <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Review Order</h3>
             <p className="text-xs text-stone-500 dark:text-stone-400">{reviewTarget.listingTitle}</p>
             <div>
-              <label className="block text-xs font-semibold mb-1">Rating (1-5)</label>
-              <select
-                value={reviewForm.rating}
-                onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
-                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm"
-              >
-                {[5, 4, 3, 2, 1].map((n) => (
-                  <option key={n} value={n}>{n} Stars</option>
-                ))}
-              </select>
+              <label className="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">Rating (1-5)</label>
+              <Select
+                ariaLabel="Rating"
+                value={String(reviewForm.rating)}
+                onChange={(val) => setReviewForm({ ...reviewForm, rating: Number(val) })}
+                options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} Stars` }))}
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Comment</label>
