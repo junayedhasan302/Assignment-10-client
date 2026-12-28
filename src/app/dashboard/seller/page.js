@@ -232,21 +232,42 @@ function SellerDashboardContent() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
-                <h2 className="text-base font-semibold text-zinc-900">Monthly Revenue Trends</h2>
-                {analytics.monthlyRevenue?.length === 0 ? (
-                  <p className="text-xs text-zinc-500">No paid sales recorded yet.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {analytics.monthlyRevenue.map((m) => (
-                      <div key={m.month} className="flex items-center justify-between rounded-xl bg-[#faf8f5] px-4 py-2.5 text-sm">
-                        <span className="font-medium text-zinc-800">{m.month}</span>
-                        <span className="text-xs text-zinc-500">{m.orders} order(s)</span>
-                        <span className="font-bold text-[#0f3d3e]">{formatPrice(m.revenue)}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
+                  <h2 className="text-base font-semibold text-zinc-900">Monthly Revenue Trends</h2>
+                  {analytics.monthlyRevenue?.length === 0 ? (
+                    <p className="text-xs text-zinc-500">No paid sales recorded yet.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {analytics.monthlyRevenue.map((m) => (
+                        <div key={m.month} className="flex items-center justify-between rounded-xl bg-[#faf8f5] px-4 py-2.5 text-sm">
+                          <span className="font-medium text-zinc-800">{m.month}</span>
+                          <span className="text-xs text-zinc-500">{m.orders} order(s)</span>
+                          <span className="font-bold text-[#0f3d3e]">{formatPrice(m.revenue)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-2xl border border-[#e5e0d8] bg-white p-6 space-y-3">
+                  <h2 className="text-base font-semibold text-zinc-900">Recent Orders</h2>
+                  {!analytics.recentOrders || analytics.recentOrders.length === 0 ? (
+                    <p className="text-xs text-zinc-500">No incoming orders yet.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {analytics.recentOrders.map((o) => (
+                        <div key={o._id} className="flex items-center justify-between rounded-xl bg-[#faf8f5] px-4 py-2.5 text-sm">
+                          <div>
+                            <p className="font-medium text-zinc-900 line-clamp-1">{o.listingTitle}</p>
+                            <p className="text-[11px] text-zinc-500 capitalize">{o.status} &middot; {formatDate(o.createdAt)}</p>
+                          </div>
+                          <span className="font-bold text-[#0f3d3e]">{formatPrice(o.amount)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           ) : null}
