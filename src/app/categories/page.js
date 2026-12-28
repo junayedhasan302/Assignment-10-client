@@ -50,7 +50,7 @@ export default function CategoriesPage() {
           {categories.map((cat) => (
             <Link
               key={cat._id}
-              href={`/listings?categoryId=${cat._id}`}
+              href={`/categories/${cat._id}`}
               className="group rounded-2xl border border-[#e5e0d8] bg-white p-6 hover:border-[#0f3d3e] transition-all"
             >
               <div className="flex items-center gap-3">
