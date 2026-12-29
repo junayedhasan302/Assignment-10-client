@@ -7,17 +7,35 @@ import { apiFetch } from '@/lib/api';
 import { formatPrice } from '@/lib/config';
 
 const SUGGESTED_PROMPTS = [
-  'I am looking for a used iPhone under 30,000 BDT in Dhaka.',
-  'Show me laptops in good condition.',
+  '১০ হাজার টাকার মধ্যে ফোন দেখাও',
+  'kom dame valo camera ache?',
+  'Show me affordable laptops in good condition.',
   'How do payments and buyer reviews work here?',
 ];
+
+/**
+ * Safely renders simple **bold** segments without using dangerouslySetInnerHTML.
+ */
+function renderFormattedText(text) {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={i} className="font-semibold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
 
 export default function AiAssistantWidget() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
       content:
-        'Ask me to find approved pre-owned listings by budget, condition, or city — or ask how buying, selling, and Stripe checkout work on Kena-Becha.',
+        'হ্যালো! কী খুঁজছেন? বাংলায়, Banglish-এ অথবা English-এ লিখুন — যেমন বাজেট, শহর বা পণ্যের নাম। আমি শুধু আমাদের আসল approved লিস্টিং থেকেই সাহায্য করব।',
       recommendedListings: [],
       aiMode: null,
     },
@@ -57,6 +75,8 @@ export default function AiAssistantWidget() {
           role: 'assistant',
           content: res.data?.reply || 'No response received.',
           recommendedListings: res.data?.recommendedListings || [],
+          matchType: res.data?.matchType || 'exact',
+          hasExactMatch: res.data?.hasExactMatch ?? true,
           aiMode: res.data?.aiMode || null,
         },
       ]);
@@ -77,7 +97,7 @@ export default function AiAssistantWidget() {
           </div>
           <div>
             <h2 className="font-heading text-sm font-bold">Kena-Becha AI Assistant</h2>
-            <p className="text-xs text-orange-100">Powered by Gemini + Live Marketplace Listings</p>
+            <p className="text-xs text-orange-100">বাংলা · Banglish · English · Live Listings</p>
           </div>
         </div>
       </div>
@@ -105,28 +125,51 @@ export default function AiAssistantWidget() {
                   ) : null}
                 </div>
               ) : null}
-              <p className="whitespace-pre-wrap">{msg.content}</p>
+              <p className="whitespace-pre-wrap">{renderFormattedText(msg.content)}</p>
             </div>
 
             {Array.isArray(msg.recommendedListings) && msg.recommendedListings.length > 0 ? (
-              <div className="mt-2.5 grid w-full max-w-[90%] grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {msg.recommendedListings.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/listings/${item.id}`}
-                    className="rounded-xl border border-stone-200 bg-white p-3 hover:border-orange-500 transition-colors dark:border-stone-800 dark:bg-stone-900 dark:hover:border-orange-400"
-                  >
-                    <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 line-clamp-1">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 text-xs font-bold text-orange-600 dark:text-orange-400">
-                      {formatPrice(item.price)}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400 capitalize">
-                      {item.condition} &middot; {item.location}
-                    </p>
-                  </Link>
-                ))}
+              <div className="mt-2.5 w-full max-w-[90%] space-y-2">
+                <p
+                  className={`text-[11px] font-semibold ${
+                    msg.matchType === 'broadened_alternatives'
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-emerald-700 dark:text-emerald-400'
+                  }`}
+                >
+                  {msg.matchType === 'broadened_alternatives'
+                    ? 'Other available listings (alternatives — no exact match)'
+                    : 'Matching listings'}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {msg.recommendedListings.map((item) => {
+                    const isAlt = item.isAlternative || msg.matchType === 'broadened_alternatives';
+                    return (
+                      <Link
+                        key={item.id}
+                        href={`/listings/${item.id}`}
+                        className="rounded-xl border border-stone-200 bg-white p-3 hover:border-orange-500 transition-colors dark:border-stone-800 dark:bg-stone-900 dark:hover:border-orange-400"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 line-clamp-1">
+                            {item.title}
+                          </p>
+                          {isAlt ? (
+                            <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                              Alternative
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-orange-600 dark:text-orange-400">
+                          {formatPrice(item.price)}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400 capitalize">
+                          {item.condition} &middot; {item.location}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             ) : null}
           </div>
@@ -135,7 +178,7 @@ export default function AiAssistantWidget() {
         {loading ? (
           <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
             <Loader2 className="h-4 w-4 animate-spin text-orange-600" />
-            Searching marketplace listings...
+            খুঁজছি... / Searching listings...
           </div>
         ) : null}
 
@@ -184,7 +227,7 @@ export default function AiAssistantWidget() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={loading}
-            placeholder="Ask about phones, laptops, budget, or how to buy..."
+            placeholder="বাংলা, Banglish বা English-এ লিখুন..."
             className="flex-1 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-900 focus:border-orange-500 focus:outline-none disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
           />
           <button
