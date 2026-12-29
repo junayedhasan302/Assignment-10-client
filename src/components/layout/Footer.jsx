@@ -14,12 +14,12 @@ export default function Footer() {
   const handleNewsletter = (e) => {
     e.preventDefault();
     if (!email.trim()) return;
-    showToast('Subscribed to kena-becha updates.', 'success');
+    showToast('Subscribed to Kena-Becha updates.', 'success');
     setEmail('');
   };
 
   return (
-    <footer className="mt-auto border-t border-stone-200 bg-stone-950 text-stone-300 dark:border-stone-800">
+    <footer className="mt-auto border-t border-[#146359]/40 bg-[#0b2623] text-[#d4e7e2] dark:border-[#253630] dark:bg-[#081513]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -122,7 +122,7 @@ export default function Footer() {
               />
               <button
                 type="submit"
-                className="rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-500 shrink-0"
+                className="rounded-xl bg-[#e86a17] px-4 py-2 text-sm font-semibold text-white hover:bg-[#c9570f] shrink-0"
               >
                 Join
               </button>

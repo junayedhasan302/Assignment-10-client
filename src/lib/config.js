@@ -8,7 +8,7 @@ const resolvedApiUrl = explicitApiUrl || (isProduction ? '' : 'http://localhost:
 const resolvedAuthUrl = explicitAuthUrl || explicitApiUrl || (isProduction ? '' : 'http://localhost:5000');
 
 export const APP_CONFIG = {
-  name: process.env.NEXT_PUBLIC_APP_NAME || 'kena-becha',
+  name: process.env.NEXT_PUBLIC_APP_NAME || 'Kena-Becha',
   bengaliName: 'কেনা-বেচা',
   tagline: 'Trusted Community Marketplace for Pre-Owned Goods',
   apiUrl: resolvedApiUrl,

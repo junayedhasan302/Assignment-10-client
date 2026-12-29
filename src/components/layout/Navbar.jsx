@@ -54,26 +54,26 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-[#fffbf7]/95 backdrop-blur-md dark:border-stone-800 dark:bg-[#110f0e]/95">
+    <header className="sticky top-0 z-40 border-b border-[#dfd7c8] bg-[#f7f3eb]/95 backdrop-blur-md dark:border-[#253630] dark:bg-[#0d1412]/95">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="shrink-0">
           <BrandLogo />
         </Link>
 
         <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-700 dark:text-stone-300">
-          <Link href="/" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/" className="hover:text-[#0f4c45] dark:hover:text-teal-300 transition-colors">
             Home
           </Link>
-          <Link href="/listings" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/listings" className="hover:text-[#0f4c45] dark:hover:text-teal-300 transition-colors">
             Browse Listings
           </Link>
-          <Link href="/categories" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/categories" className="hover:text-[#0f4c45] dark:hover:text-teal-300 transition-colors">
             Categories
           </Link>
-          <Link href="/about" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/about" className="hover:text-[#0f4c45] dark:hover:text-teal-300 transition-colors">
             About
           </Link>
-          <Link href="/contact" className="hover:text-orange-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/contact" className="hover:text-[#0f4c45] dark:hover:text-teal-300 transition-colors">
             Contact
           </Link>
         </nav>
@@ -111,7 +111,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700 dark:bg-orange-500 dark:hover:bg-orange-600 transition-colors"
+                className="rounded-xl bg-[#0f4c45] px-4 py-2 text-sm font-semibold text-[#f7f3eb] hover:bg-[#0b3934] dark:bg-teal-600 dark:hover:bg-teal-500 transition-colors"
               >
                 Register
               </Link>

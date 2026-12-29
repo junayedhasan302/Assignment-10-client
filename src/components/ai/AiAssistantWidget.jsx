@@ -17,7 +17,7 @@ export default function AiAssistantWidget() {
     {
       role: 'assistant',
       content:
-        'Ask me to find approved pre-owned listings by budget, condition, or city — or ask how buying, selling, and Stripe checkout work on kena-becha.',
+        'Ask me to find approved pre-owned listings by budget, condition, or city — or ask how buying, selling, and Stripe checkout work on Kena-Becha.',
       recommendedListings: [],
     },
   ]);
@@ -62,14 +62,14 @@ export default function AiAssistantWidget() {
 
   return (
     <div className="flex flex-col rounded-2xl border border-stone-200 bg-white shadow-sm overflow-hidden dark:border-stone-800 dark:bg-stone-900">
-      <div className="flex items-center justify-between border-b border-stone-200 bg-orange-600 px-5 py-4 text-white dark:border-stone-800 dark:bg-orange-700">
+      <div className="flex items-center justify-between border-b border-[#dfd7c8] bg-[#0f4c45] px-5 py-4 text-[#f7f3eb] dark:border-[#253630] dark:bg-[#146359]">
         <div className="flex items-center gap-2.5">
           <div className="rounded-xl bg-white/15 p-2">
-            <Sparkles className="h-5 w-5 text-yellow-300" />
+            <Sparkles className="h-5 w-5 text-[#f5b841]" />
           </div>
           <div>
-            <h2 className="font-heading text-sm font-bold">kena-becha AI Assistant</h2>
-            <p className="text-xs text-orange-100">Powered by Gemini + Live Marketplace Listings</p>
+            <h2 className="font-heading text-sm font-bold">Kena-Becha AI Assistant</h2>
+            <p className="text-xs text-[#d4e7e2]">Powered by Gemini + Live Marketplace Listings</p>
           </div>
         </div>
       </div>
@@ -162,7 +162,7 @@ export default function AiAssistantWidget() {
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f4c45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0b3934] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             Send

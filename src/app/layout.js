@@ -1,6 +1,5 @@
 import { DM_Sans, Manrope, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
-import { APP_CONFIG } from '@/lib/config';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 import { AuthProvider } from '@/components/auth/AuthProvider';
@@ -22,9 +21,22 @@ const notoBengali = Noto_Sans_Bengali({
   subsets: ['bengali'],
 });
 
+export const viewport = {
+  themeColor: '#0f4c45',
+};
+
 export const metadata = {
-  title: `${APP_CONFIG.name} (${APP_CONFIG.bengaliName}) — ${APP_CONFIG.tagline}`,
-  description: `${APP_CONFIG.name} (${APP_CONFIG.bengaliName}) — ${APP_CONFIG.tagline}`,
+  applicationName: 'Kena-Becha',
+  title: 'Kena-Becha | Buy & Sell Pre-Owned Products',
+  description:
+    'Discover quality pre-owned products, find great deals, and give your unused items a new home with Kena-Becha.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Kena-Becha',
+    title: 'Kena-Becha | Buy & Sell Pre-Owned Products',
+    description:
+      'Discover quality pre-owned products, find great deals, and give your unused items a new home with Kena-Becha.',
+  },
 };
 
 const themeInitScript = `
@@ -51,7 +63,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[#fffbf7] text-stone-900 dark:bg-[#110f0e] dark:text-stone-50 transition-colors">
+      <body className="min-h-full flex flex-col bg-[#f7f3eb] text-[#17211e] dark:bg-[#0d1412] dark:text-[#f7f3eb] transition-colors">
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>
