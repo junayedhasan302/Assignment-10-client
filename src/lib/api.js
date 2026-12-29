@@ -12,9 +12,13 @@ export class ApiError extends Error {
 
 /**
  * Centralized API fetch helper that attaches Better Auth JWT Bearer tokens
- * when `auth` is true (default) or optional, and normalizes error responses.
+ * when `auth` is true (default) or optional, enforces a request timeout,
+ * and normalizes network and HTTP error responses into ApiError instances.
  */
-export async function apiFetch(path, { method = 'GET', body = null, auth = true, headers = {} } = {}) {
+export async function apiFetch(
+  path,
+  { method = 'GET', body = null, auth = true, headers = {}, timeoutMs = 20000 } = {}
+) {
   const finalHeaders = {
     ...headers,
   };
@@ -30,12 +34,33 @@ export async function apiFetch(path, { method = 'GET', body = null, auth = true,
     }
   }
 
-  const res = await fetch(`${APP_CONFIG.apiUrl}${path}`, {
-    method,
-    headers: finalHeaders,
-    credentials: 'include',
-    body: body !== null ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
-  });
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId =
+    controller && timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  let res;
+  try {
+    res = await fetch(`${APP_CONFIG.apiUrl}${path}`, {
+      method,
+      headers: finalHeaders,
+      credentials: 'include',
+      signal: controller?.signal,
+      body: body !== null ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError(
+        'The request timed out. Please check your connection and try again.',
+        408
+      );
+    }
+    throw new ApiError(
+      'Unable to reach the server. Please check your internet connection and try again.',
+      0
+    );
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 
   const payload = await res.json().catch(() => ({
     success: false,

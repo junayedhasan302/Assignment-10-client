@@ -41,109 +41,151 @@ h1, h2, h3, h4, .font-heading {
 }
 
 /* =====================================================================
-   Kena-Becha Exchange Hero Animation (7s Seamless Editorial Loop)
-   Inspired by the outstretched, almost-touching fingertip composition
-   of Michelangelo's The Creation of Adam.
+   Kena-Becha Exchange Hero Animation (8.5s Seamless 4-Phase Loop)
+   Inspired by Michelangelo's The Creation of Adam composition.
 
-   Choreography:
-     0–14%  : Arms rest poised slightly apart
-     14–32% : Arms glide smoothly inward toward center
-     32–46% : Iconic almost-touching fingertip moment; product & cash ready
-     46–64% : True spatial transfer — smartphone arcs right to buyer,
-              banknotes arc left to seller (no teleport, no fade-pop)
-     64–84% : Arms retreat gracefully carrying received items
-     84–100%: Seamless return & gentle pause
-   GPU-composited transform & opacity only.
+   Phase A — Approach            (0%–24%  / 0.0–2.0s)
+   Phase B — Iconic Gap Hold     (24%–36% / 2.0–3.1s)
+   Phase C — Physical Exchange   (36%–72% / 3.1–6.1s)
+   Phase D — Retreat & Loop      (72%–100%/ 6.1–8.5s)
+
+   Objects travel physically along curved arcs (no fade-pop transitions).
+   Paused automatically when off-screen via .kb-paused (IntersectionObserver).
    ===================================================================== */
 
-.kb-adam-left {
+.kb-cine-left {
   transform-box: view-box;
   transform-origin: 0px 185px;
-  animation: kb-adam-left-glide 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  animation: kb-cine-left-arm 8.5s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-adam-right {
+.kb-cine-left-wrist {
+  transform-box: view-box;
+  transform-origin: 215px 180px;
+  animation: kb-cine-left-wrist-poise 8.5s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+}
+
+.kb-cine-right {
   transform-box: view-box;
   transform-origin: 720px 185px;
-  animation: kb-adam-right-glide 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  animation: kb-cine-right-arm 8.5s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-adam-phone {
+.kb-cine-right-wrist {
   transform-box: view-box;
-  transform-origin: 274px 168px;
-  animation: kb-adam-phone-arc 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  transform-origin: 505px 180px;
+  animation: kb-cine-right-wrist-poise 8.5s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-adam-notes {
+.kb-cine-phone {
   transform-box: view-box;
-  transform-origin: 446px 214px;
-  animation: kb-adam-notes-arc 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  transform-origin: 266px 153px;
+  animation: kb-cine-phone-transfer 8.5s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-adam-spark {
+.kb-cine-notes {
+  transform-box: view-box;
+  transform-origin: 454px 208px;
+  animation: kb-cine-notes-transfer 8.5s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+}
+
+.kb-cine-spark {
   transform-box: view-box;
   transform-origin: 360px 182px;
-  animation: kb-adam-spark-glow 7s ease-in-out infinite;
+  animation: kb-cine-spark-breath 8.5s ease-in-out infinite;
 }
 
-@keyframes kb-adam-left-glide {
-  0%, 14%   { transform: translateX(-46px) rotate(1deg); }
-  32%, 44%  { transform: translateX(18px) rotate(0deg); }
-  52%, 62%  { transform: translateX(26px) rotate(-0.8deg); }
-  82%       { transform: translateX(-34px) rotate(0.8deg); }
-  92%, 100% { transform: translateX(-46px) rotate(1deg); }
+.kb-paused .kb-cine-left,
+.kb-paused .kb-cine-left-wrist,
+.kb-paused .kb-cine-right,
+.kb-paused .kb-cine-right-wrist,
+.kb-paused .kb-cine-phone,
+.kb-paused .kb-cine-notes,
+.kb-paused .kb-cine-spark {
+  animation-play-state: paused !important;
 }
 
-@keyframes kb-adam-right-glide {
-  0%, 14%   { transform: translateX(46px) rotate(-1deg); }
-  32%, 44%  { transform: translateX(-18px) rotate(0deg); }
-  52%, 62%  { transform: translateX(-26px) rotate(0.8deg); }
-  82%       { transform: translateX(34px) rotate(-0.8deg); }
-  92%, 100% { transform: translateX(46px) rotate(-1deg); }
+@keyframes kb-cine-left-arm {
+  0%        { transform: translateX(-180px); }
+  24%       { transform: translateX(0px); }
+  36%       { transform: translateX(0px); }
+  54%       { transform: translateX(16px); }
+  72%       { transform: translateX(0px); }
+  92%       { transform: translateX(-180px); }
+  100%      { transform: translateX(-180px); }
 }
 
-@keyframes kb-adam-phone-arc {
-  0%, 14%   { transform: translate(-46px, -4px) rotate(-9deg); opacity: 1; }
-  32%       { transform: translate(18px, -16px) rotate(-5deg); opacity: 1; }
-  44%       { transform: translate(42px, -22px) rotate(-2deg); opacity: 1; }
-  54%       { transform: translate(102px, -24px) rotate(3deg); opacity: 1; }
-  66%       { transform: translate(152px, -10px) rotate(7deg); opacity: 1; }
-  82%       { transform: translate(198px, 6px) rotate(10deg); opacity: 1; }
-  90%       { transform: translate(210px, 8px) rotate(10deg); opacity: 0; }
-  92%       { transform: translate(-46px, -4px) rotate(-9deg); opacity: 0; }
-  99%, 100% { transform: translate(-46px, -4px) rotate(-9deg); opacity: 1; }
+@keyframes kb-cine-left-wrist-poise {
+  0%, 24%   { transform: rotate(1.5deg); }
+  30%, 36%  { transform: rotate(-0.8deg); }
+  48%, 58%  { transform: rotate(-3.2deg); }
+  70%       { transform: rotate(1.2deg); }
+  92%, 100% { transform: rotate(1.5deg); }
 }
 
-@keyframes kb-adam-notes-arc {
-  0%, 14%   { transform: translate(46px, 4px) rotate(7deg); opacity: 1; }
-  32%       { transform: translate(-18px, 14px) rotate(4deg); opacity: 1; }
-  44%       { transform: translate(-42px, 20px) rotate(1deg); opacity: 1; }
-  54%       { transform: translate(-102px, 22px) rotate(-3deg); opacity: 1; }
-  66%       { transform: translate(-152px, 8px) rotate(-6deg); opacity: 1; }
-  82%       { transform: translate(-198px, -6px) rotate(-9deg); opacity: 1; }
-  90%       { transform: translate(-210px, -8px) rotate(-9deg); opacity: 0; }
-  92%       { transform: translate(46px, 4px) rotate(7deg); opacity: 0; }
-  99%, 100% { transform: translate(46px, 4px) rotate(7deg); opacity: 1; }
+@keyframes kb-cine-right-arm {
+  0%        { transform: translateX(180px); }
+  24%       { transform: translateX(0px); }
+  36%       { transform: translateX(0px); }
+  54%       { transform: translateX(-16px); }
+  72%       { transform: translateX(0px); }
+  92%       { transform: translateX(180px); }
+  100%      { transform: translateX(180px); }
 }
 
-@keyframes kb-adam-spark-glow {
-  0%, 28%   { opacity: 0.12; transform: scale(0.85); }
-  40%, 50%  { opacity: 0.92; transform: scale(1.12); }
-  64%, 100% { opacity: 0.12; transform: scale(0.85); }
+@keyframes kb-cine-right-wrist-poise {
+  0%, 24%   { transform: rotate(-1.5deg); }
+  30%, 36%  { transform: rotate(0.8deg); }
+  48%, 58%  { transform: rotate(3.2deg); }
+  70%       { transform: rotate(-1.2deg); }
+  92%, 100% { transform: rotate(-1.5deg); }
+}
+
+@keyframes kb-cine-phone-transfer {
+  0%        { transform: translate(-180px, -6px) rotate(-10deg); }
+  24%       { transform: translate(0px, -16px) rotate(-5deg); }
+  36%       { transform: translate(8px, -20px) rotate(-3deg); }
+  49%       { transform: translate(94px, -30px) rotate(1deg); }
+  62%       { transform: translate(178px, -18px) rotate(5deg); }
+  72%       { transform: translate(188px, -12px) rotate(6deg); }
+  92%       { transform: translate(390px, 6px) rotate(11deg); }
+  93%       { transform: translate(-340px, -6px) rotate(-10deg); }
+  100%      { transform: translate(-180px, -6px) rotate(-10deg); }
+}
+
+@keyframes kb-cine-notes-transfer {
+  0%        { transform: translate(180px, 6px) rotate(8deg); }
+  24%       { transform: translate(0px, 14px) rotate(4deg); }
+  36%       { transform: translate(-8px, 18px) rotate(2deg); }
+  49%       { transform: translate(-94px, 28px) rotate(-1.5deg); }
+  62%       { transform: translate(-178px, 16px) rotate(-5deg); }
+  72%       { transform: translate(-188px, 10px) rotate(-6deg); }
+  92%       { transform: translate(-390px, -6px) rotate(-10deg); }
+  93%       { transform: translate(340px, 6px) rotate(8deg); }
+  100%      { transform: translate(180px, 6px) rotate(8deg); }
+}
+
+@keyframes kb-cine-spark-breath {
+  0%, 20%   { opacity: 0.1; transform: scale(0.84); }
+  29%, 37%  { opacity: 0.95; transform: scale(1.16); }
+  52%       { opacity: 0.55; transform: scale(0.98); }
+  72%, 100% { opacity: 0.1; transform: scale(0.84); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kb-adam-left,
-  .kb-adam-right,
-  .kb-adam-phone,
-  .kb-adam-notes,
-  .kb-adam-spark {
+  .kb-cine-left,
+  .kb-cine-left-wrist,
+  .kb-cine-right,
+  .kb-cine-right-wrist,
+  .kb-cine-phone,
+  .kb-cine-notes,
+  .kb-cine-spark {
     animation: none !important;
   }
 
-  .kb-adam-left  { transform: translateX(0px); }
-  .kb-adam-right { transform: translateX(0px); }
-  .kb-adam-phone { transform: translate(0px, -10px) rotate(-6deg); opacity: 1; }
-  .kb-adam-notes { transform: translate(0px, 10px) rotate(5deg); opacity: 1; }
-  .kb-adam-spark { opacity: 0.65; }
+  .kb-cine-left  { transform: translateX(0px); }
+  .kb-cine-right { transform: translateX(0px); }
+  .kb-cine-phone { transform: translate(4px, -16px) rotate(-5deg); }
+  .kb-cine-notes { transform: translate(-4px, 14px) rotate(4deg); }
+  .kb-cine-spark { opacity: 0.72; }
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Bot, Loader2, Send, Sparkles } from 'lucide-react';
+import { Bot, Loader2, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatPrice } from '@/lib/config';
 
@@ -19,26 +19,32 @@ export default function AiAssistantWidget() {
       content:
         'Ask me to find approved pre-owned listings by budget, condition, or city — or ask how buying, selling, and Stripe checkout work on Kena-Becha.',
       recommendedListings: [],
+      aiMode: null,
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [lastFailedPrompt, setLastFailedPrompt] = useState('');
 
-  const sendMessage = async (text) => {
+  const sendMessage = async (text, { isRetry = false } = {}) => {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
 
     setError('');
-    const nextHistory = [...messages, { role: 'user', content: trimmed }];
-    setMessages(nextHistory);
-    setInput('');
+    setLastFailedPrompt('');
+    const nextHistory = isRetry ? messages : [...messages, { role: 'user', content: trimmed }];
+    if (!isRetry) {
+      setMessages(nextHistory);
+      setInput('');
+    }
     setLoading(true);
 
     try {
       const res = await apiFetch('/api/ai/assistant', {
         method: 'POST',
         auth: false,
+        timeoutMs: 20000,
         body: {
           message: trimmed,
           history: nextHistory.slice(-6).map((m) => ({ role: m.role, content: m.content })),
@@ -51,10 +57,12 @@ export default function AiAssistantWidget() {
           role: 'assistant',
           content: res.data?.reply || 'No response received.',
           recommendedListings: res.data?.recommendedListings || [],
+          aiMode: res.data?.aiMode || null,
         },
       ]);
     } catch (err) {
-      setError(err.message || 'Unable to reach AI assistant.');
+      setError(err.message || 'Unable to reach AI assistant. Please try again.');
+      setLastFailedPrompt(trimmed);
     } finally {
       setLoading(false);
     }
@@ -85,9 +93,16 @@ export default function AiAssistantWidget() {
               }`}
             >
               {msg.role === 'assistant' ? (
-                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-orange-600 dark:text-orange-400">
-                  <Bot className="h-3.5 w-3.5" />
-                  Assistant
+                <div className="mb-1 flex items-center justify-between gap-2 text-[11px] font-semibold text-orange-600 dark:text-orange-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Bot className="h-3.5 w-3.5" />
+                    Assistant
+                  </span>
+                  {msg.aiMode === 'database_fallback' ? (
+                    <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-[10px] font-semibold text-yellow-800 dark:bg-yellow-950/60 dark:text-yellow-300">
+                      Database Search
+                    </span>
+                  ) : null}
                 </div>
               ) : null}
               <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -125,8 +140,19 @@ export default function AiAssistantWidget() {
         ) : null}
 
         {error ? (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-            {error}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            <span>{error}</span>
+            {lastFailedPrompt ? (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => sendMessage(lastFailedPrompt, { isRetry: true })}
+                className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Retry
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -137,8 +163,9 @@ export default function AiAssistantWidget() {
             <button
               key={prompt}
               type="button"
+              disabled={loading}
               onClick={() => sendMessage(prompt)}
-              className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs text-stone-700 hover:border-orange-500 hover:text-orange-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-orange-400"
+              className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs text-stone-700 hover:border-orange-500 hover:text-orange-600 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-orange-400"
             >
               {prompt}
             </button>
@@ -156,8 +183,9 @@ export default function AiAssistantWidget() {
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            disabled={loading}
             placeholder="Ask about phones, laptops, budget, or how to buy..."
-            className="flex-1 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-900 focus:border-orange-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+            className="flex-1 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm text-stone-900 focus:border-orange-500 focus:outline-none disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
           />
           <button
             type="submit"
