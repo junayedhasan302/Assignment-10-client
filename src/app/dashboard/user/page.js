@@ -45,10 +45,12 @@ function BuyerDashboardContent() {
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
   const [cancelTarget, setCancelTarget] = useState(null);
   const [orderDetails, setOrderDetails] = useState(null);
+  const [orderImgError, setOrderImgError] = useState(false);
 
   const openOrderDetails = async (orderId) => {
     try {
       const res = await apiFetch(`/api/orders/${orderId}`);
+      setOrderImgError(false);
       setOrderDetails(res.data);
     } catch (err) {
       showToast(err.message, 'error');
@@ -524,13 +526,14 @@ function BuyerDashboardContent() {
           <div className="w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-4 shadow-xl">
             <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Order Details</h3>
             <div className="flex items-center gap-3 pb-3 border-b border-stone-200 dark:border-stone-800">
-              {orderDetails.order.listingImage ? (
+              {orderDetails.order.listingImage && !orderImgError ? (
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900">
                   <Image
                     src={orderDetails.order.listingImage}
                     alt={orderDetails.order.listingTitle || 'Product image'}
                     fill
                     sizes="56px"
+                    onError={() => setOrderImgError(true)}
                     className="object-cover"
                   />
                 </div>

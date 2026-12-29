@@ -39,14 +39,23 @@ function SellerDashboardContent() {
   const [error, setError] = useState('');
 
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    price: '',
-    categoryId: '',
-    condition: 'good',
-    location: '',
-    imageUrl: '',
+  const [form, setForm] = useState(() => {
+    const empty = {
+      title: '',
+      description: '',
+      price: '',
+      categoryId: '',
+      condition: 'good',
+      location: '',
+      imageUrl: '',
+    };
+    if (typeof window === 'undefined') return empty;
+    try {
+      const saved = window.sessionStorage.getItem('kena_becha_listing_draft');
+      return saved ? { ...empty, ...JSON.parse(saved) } : empty;
+    } catch {
+      return empty;
+    }
   });
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -100,8 +109,22 @@ function SellerDashboardContent() {
     }
   }, [user]);
 
+  useEffect(() => {
+    if (editingId) return;
+    try {
+      window.sessionStorage.setItem('kena_becha_listing_draft', JSON.stringify(form));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [form, editingId]);
+
   const handleListingSubmit = async (e) => {
     e.preventDefault();
+    const trimmedImage = form.imageUrl.trim();
+    if (trimmedImage && !/^https?:\/\//i.test(trimmedImage)) {
+      showToast('Image URL must start with http:// or https://', 'error');
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = {
@@ -111,7 +134,7 @@ function SellerDashboardContent() {
         categoryId: form.categoryId,
         condition: form.condition,
         location: form.location.trim(),
-        images: form.imageUrl.trim() ? [form.imageUrl.trim()] : [],
+        images: trimmedImage ? [trimmedImage] : [],
       };
 
       if (editingId) {
@@ -123,7 +146,13 @@ function SellerDashboardContent() {
       }
 
       setEditingId(null);
-      setForm({ title: '', description: '', price: '', categoryId: '', condition: 'good', location: '', imageUrl: '' });
+      const cleared = { title: '', description: '', price: '', categoryId: '', condition: 'good', location: '', imageUrl: '' };
+      setForm(cleared);
+      try {
+        window.sessionStorage.removeItem('kena_becha_listing_draft');
+      } catch {
+        // Ignore storage errors
+      }
       setTab('listings');
       loadData();
     } catch (err) {
