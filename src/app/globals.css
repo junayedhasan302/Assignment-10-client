@@ -3,43 +3,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #f7f3eb;
+  --bg-canvas: #fffbf7;
   --bg-surface: #ffffff;
-  --bg-muted: #ede6d8;
-  --ink-primary: #17211e;
-  --ink-muted: #4b5a55;
-  --border-subtle: #dfd7c8;
-  --brand-primary: #0f4c45;
-  --brand-primary-hover: #0b3934;
-  --brand-teal: #1f7a6f;
-  --brand-accent: #e86a17;
-  --brand-accent-hover: #c9570f;
-  --brand-gold: #f5b841;
-  --brand-orange: #e86a17;
-  --brand-orange-hover: #c9570f;
+  --bg-muted: #fff4ec;
+  --ink-primary: #1c1917;
+  --ink-muted: #57534e;
+  --border-subtle: #e7e0d8;
+  --brand-orange: #ea580c;
+  --brand-orange-hover: #c2410c;
   --brand-red: #dc2626;
   --brand-yellow: #eab308;
-  --brand-green: #0f4c45;
+  --brand-green: #16a34a;
 }
 
 .dark {
-  --bg-canvas: #0d1412;
-  --bg-surface: #15201c;
-  --bg-muted: #1d2b26;
-  --ink-primary: #f7f3eb;
-  --ink-muted: #a4b5af;
-  --border-subtle: #253630;
-  --brand-primary: #2d9d8f;
-  --brand-primary-hover: #248579;
-  --brand-teal: #5eead4;
-  --brand-accent: #fb923c;
-  --brand-accent-hover: #f97316;
-  --brand-gold: #f5b841;
-  --brand-orange: #fb923c;
-  --brand-orange-hover: #f97316;
+  --bg-canvas: #110f0e;
+  --bg-surface: #1c1917;
+  --bg-muted: #26211e;
+  --ink-primary: #faf7f5;
+  --ink-muted: #a8a29e;
+  --border-subtle: #2e2925;
+  --brand-orange: #f97316;
+  --brand-orange-hover: #ea580c;
   --brand-red: #ef4444;
   --brand-yellow: #facc15;
-  --brand-green: #2d9d8f;
+  --brand-green: #22c55e;
 }
 
 body {
@@ -52,119 +40,110 @@ h1, h2, h3, h4, .font-heading {
   font-family: var(--font-manrope), var(--font-bengali), system-ui, -apple-system, sans-serif;
 }
 
-/* =========================================================
-   Kena-Becha Signature Hero Exchange Scene (6s Seamless Loop)
-   Timeline:
-     0–15%  : Rest / waiting
-     15–30% : Hands move inward
-     30–45% : Hands approach center
-     45–55% : Smooth exchange (phone -> buyer, banknotes -> seller)
-     55–75% : Hands retreat holding received item
-     75–90% : Return to rest
-     90–100%: Pause
-   GPU-only: transform & opacity
-   ========================================================= */
+/* =====================================================================
+   Kena-Becha Exchange Hero Animation (7s Seamless Editorial Loop)
+   Inspired by the outstretched, almost-touching fingertip composition
+   of Michelangelo's The Creation of Adam.
 
-.kb-seller-arm {
+   Choreography:
+     0–14%  : Arms rest poised slightly apart
+     14–32% : Arms glide smoothly inward toward center
+     32–46% : Iconic almost-touching fingertip moment; product & cash ready
+     46–64% : True spatial transfer — smartphone arcs right to buyer,
+              banknotes arc left to seller (no teleport, no fade-pop)
+     64–84% : Arms retreat gracefully carrying received items
+     84–100%: Seamless return & gentle pause
+   GPU-composited transform & opacity only.
+   ===================================================================== */
+
+.kb-adam-left {
   transform-box: view-box;
-  transform-origin: 0px 190px;
-  animation: kb-seller-move 6s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  transform-origin: 0px 185px;
+  animation: kb-adam-left-glide 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-buyer-arm {
+.kb-adam-right {
   transform-box: view-box;
-  transform-origin: 640px 190px;
-  animation: kb-buyer-move 6s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  transform-origin: 720px 185px;
+  animation: kb-adam-right-glide 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-phone-item {
+.kb-adam-phone {
   transform-box: view-box;
-  transform-origin: 256px 176px;
-  animation: kb-phone-exchange 6s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  transform-origin: 274px 168px;
+  animation: kb-adam-phone-arc 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-cash-item {
+.kb-adam-notes {
   transform-box: view-box;
-  transform-origin: 384px 206px;
-  animation: kb-cash-exchange 6s cubic-bezier(0.42, 0, 0.22, 1) infinite;
+  transform-origin: 446px 214px;
+  animation: kb-adam-notes-arc 7s cubic-bezier(0.42, 0, 0.22, 1) infinite;
 }
 
-.kb-exchange-pulse {
+.kb-adam-spark {
   transform-box: view-box;
-  transform-origin: 320px 190px;
-  animation: kb-center-pulse 6s ease-in-out infinite;
+  transform-origin: 360px 182px;
+  animation: kb-adam-spark-glow 7s ease-in-out infinite;
 }
 
-.kb-sparkle-ring {
-  transform-box: view-box;
-  transform-origin: 320px 190px;
-  animation: kb-ring-glow 6s ease-in-out infinite;
+@keyframes kb-adam-left-glide {
+  0%, 14%   { transform: translateX(-46px) rotate(1deg); }
+  32%, 44%  { transform: translateX(18px) rotate(0deg); }
+  52%, 62%  { transform: translateX(26px) rotate(-0.8deg); }
+  82%       { transform: translateX(-34px) rotate(0.8deg); }
+  92%, 100% { transform: translateX(-46px) rotate(1deg); }
 }
 
-@keyframes kb-seller-move {
-  0%, 15%   { transform: translateX(-34px); }
-  30%       { transform: translateX(6px); }
-  45%, 55%  { transform: translateX(48px); }
-  75%       { transform: translateX(-14px); }
-  90%, 100% { transform: translateX(-34px); }
+@keyframes kb-adam-right-glide {
+  0%, 14%   { transform: translateX(46px) rotate(-1deg); }
+  32%, 44%  { transform: translateX(-18px) rotate(0deg); }
+  52%, 62%  { transform: translateX(-26px) rotate(0.8deg); }
+  82%       { transform: translateX(34px) rotate(-0.8deg); }
+  92%, 100% { transform: translateX(46px) rotate(-1deg); }
 }
 
-@keyframes kb-buyer-move {
-  0%, 15%   { transform: translateX(34px); }
-  30%       { transform: translateX(-6px); }
-  45%, 55%  { transform: translateX(-48px); }
-  75%       { transform: translateX(14px); }
-  90%, 100% { transform: translateX(34px); }
+@keyframes kb-adam-phone-arc {
+  0%, 14%   { transform: translate(-46px, -4px) rotate(-9deg); opacity: 1; }
+  32%       { transform: translate(18px, -16px) rotate(-5deg); opacity: 1; }
+  44%       { transform: translate(42px, -22px) rotate(-2deg); opacity: 1; }
+  54%       { transform: translate(102px, -24px) rotate(3deg); opacity: 1; }
+  66%       { transform: translate(152px, -10px) rotate(7deg); opacity: 1; }
+  82%       { transform: translate(198px, 6px) rotate(10deg); opacity: 1; }
+  90%       { transform: translate(210px, 8px) rotate(10deg); opacity: 0; }
+  92%       { transform: translate(-46px, -4px) rotate(-9deg); opacity: 0; }
+  99%, 100% { transform: translate(-46px, -4px) rotate(-9deg); opacity: 1; }
 }
 
-@keyframes kb-phone-exchange {
-  0%, 15%   { transform: translate(-34px, 0px) rotate(-8deg); opacity: 1; }
-  30%       { transform: translate(6px, -4px) rotate(-4deg); opacity: 1; }
-  45%       { transform: translate(48px, -10px) rotate(0deg); opacity: 1; }
-  55%       { transform: translate(84px, -10px) rotate(4deg); opacity: 1; }
-  75%       { transform: translate(148px, 6px) rotate(8deg); opacity: 1; }
-  88%       { transform: translate(168px, 6px) rotate(8deg); opacity: 0; }
-  90%       { transform: translate(-34px, 0px) rotate(-8deg); opacity: 0; }
-  98%, 100% { transform: translate(-34px, 0px) rotate(-8deg); opacity: 1; }
+@keyframes kb-adam-notes-arc {
+  0%, 14%   { transform: translate(46px, 4px) rotate(7deg); opacity: 1; }
+  32%       { transform: translate(-18px, 14px) rotate(4deg); opacity: 1; }
+  44%       { transform: translate(-42px, 20px) rotate(1deg); opacity: 1; }
+  54%       { transform: translate(-102px, 22px) rotate(-3deg); opacity: 1; }
+  66%       { transform: translate(-152px, 8px) rotate(-6deg); opacity: 1; }
+  82%       { transform: translate(-198px, -6px) rotate(-9deg); opacity: 1; }
+  90%       { transform: translate(-210px, -8px) rotate(-9deg); opacity: 0; }
+  92%       { transform: translate(46px, 4px) rotate(7deg); opacity: 0; }
+  99%, 100% { transform: translate(46px, 4px) rotate(7deg); opacity: 1; }
 }
 
-@keyframes kb-cash-exchange {
-  0%, 15%   { transform: translate(34px, 0px) rotate(7deg); opacity: 1; }
-  30%       { transform: translate(-6px, 4px) rotate(3deg); opacity: 1; }
-  45%       { transform: translate(-48px, 10px) rotate(0deg); opacity: 1; }
-  55%       { transform: translate(-84px, 10px) rotate(-4deg); opacity: 1; }
-  75%       { transform: translate(-148px, -4px) rotate(-7deg); opacity: 1; }
-  88%       { transform: translate(-168px, -4px) rotate(-7deg); opacity: 0; }
-  90%       { transform: translate(34px, 0px) rotate(7deg); opacity: 0; }
-  98%, 100% { transform: translate(34px, 0px) rotate(7deg); opacity: 1; }
-}
-
-@keyframes kb-center-pulse {
-  0%, 40%   { opacity: 0.25; transform: scale(0.92); }
-  50%       { opacity: 1; transform: scale(1.1); }
-  62%, 100% { opacity: 0.25; transform: scale(0.92); }
-}
-
-@keyframes kb-ring-glow {
-  0%, 42%   { opacity: 0.2; transform: scale(0.88); }
-  50%       { opacity: 0.85; transform: scale(1.18); }
-  66%, 100% { opacity: 0.2; transform: scale(0.88); }
+@keyframes kb-adam-spark-glow {
+  0%, 28%   { opacity: 0.12; transform: scale(0.85); }
+  40%, 50%  { opacity: 0.92; transform: scale(1.12); }
+  64%, 100% { opacity: 0.12; transform: scale(0.85); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kb-seller-arm,
-  .kb-buyer-arm,
-  .kb-phone-item,
-  .kb-cash-item,
-  .kb-exchange-pulse,
-  .kb-sparkle-ring {
+  .kb-adam-left,
+  .kb-adam-right,
+  .kb-adam-phone,
+  .kb-adam-notes,
+  .kb-adam-spark {
     animation: none !important;
   }
 
-  .kb-seller-arm { transform: translateX(0px); }
-  .kb-buyer-arm  { transform: translateX(0px); }
-  .kb-phone-item { transform: translate(0px, -6px) rotate(-5deg); opacity: 1; }
-  .kb-cash-item  { transform: translate(0px, 6px) rotate(5deg); opacity: 1; }
-  .kb-exchange-pulse,
-  .kb-sparkle-ring { opacity: 0.55; }
+  .kb-adam-left  { transform: translateX(0px); }
+  .kb-adam-right { transform: translateX(0px); }
+  .kb-adam-phone { transform: translate(0px, -10px) rotate(-6deg); opacity: 1; }
+  .kb-adam-notes { transform: translate(0px, 10px) rotate(5deg); opacity: 1; }
+  .kb-adam-spark { opacity: 0.65; }
 }

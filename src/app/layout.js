@@ -22,20 +22,20 @@ const notoBengali = Noto_Sans_Bengali({
 });
 
 export const viewport = {
-  themeColor: '#0f4c45',
+  themeColor: '#ea580c',
 };
 
 export const metadata = {
   applicationName: 'Kena-Becha',
   title: 'Kena-Becha | Buy & Sell Pre-Owned Products',
   description:
-    'Discover quality pre-owned products, find great deals, and give your unused items a new home with Kena-Becha.',
+    'Buy and sell pre-loved products with confidence. Find something useful, give unused items a new home, and make every exchange worthwhile on Kena-Becha.',
   openGraph: {
     type: 'website',
     siteName: 'Kena-Becha',
     title: 'Kena-Becha | Buy & Sell Pre-Owned Products',
     description:
-      'Discover quality pre-owned products, find great deals, and give your unused items a new home with Kena-Becha.',
+      'Buy and sell pre-loved products with confidence. Find something useful, give unused items a new home, and make every exchange worthwhile on Kena-Becha.',
   },
 };
 
@@ -63,7 +63,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[#f7f3eb] text-[#17211e] dark:bg-[#0d1412] dark:text-[#f7f3eb] transition-colors">
+      <body className="min-h-full flex flex-col bg-[#fffbf7] text-stone-900 dark:bg-[#110f0e] dark:text-stone-50 transition-colors">
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>

@@ -11,86 +11,35 @@ export function BrandIcon({ size = 36 }) {
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="64" height="64" rx="16" className="fill-[#0f4c45] dark:fill-[#146359]" />
-      <circle
-        cx="32"
-        cy="32"
-        r="17"
-        stroke="#2D9D8F"
-        strokeWidth="1.5"
-        strokeOpacity="0.35"
-        strokeDasharray="4 4"
-      />
+      <rect width="64" height="64" rx="16" className="fill-orange-600 dark:fill-orange-500" />
+      {/* Upper exchange arrow: product moves right (yellow) */}
+      <path d="M18 20H30" stroke="#FACC15" strokeWidth="3" strokeLinecap="round" />
       <path
-        d="M28 15.5H39.5M36.5 12.5L40 15.5L36.5 18.5"
-        stroke="#F7F3EB"
-        strokeWidth="2.2"
+        d="M26.5 15.5L31 20L26.5 24.5"
+        stroke="#FACC15"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Lower exchange arrow: money moves left (soft green) */}
+      <path d="M46 44H34" stroke="#BBF7D0" strokeWidth="3" strokeLinecap="round" />
       <path
-        d="M36 48.5H24.5M27.5 45.5L24 48.5L27.5 51.5"
-        stroke="#F5B841"
-        strokeWidth="2.2"
+        d="M37.5 39.5L33 44L37.5 48.5"
+        stroke="#BBF7D0"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Left seller hand holding pre-owned smartphone */}
-      <path
-        d="M9 28.5H17.5C19.5 28.5 21 29.8 21.5 31.6L22 33.5C22.4 35.1 21.2 36.5 19.6 36.5H9V28.5Z"
-        fill="#E8C2A0"
-      />
-      <rect
-        x="20"
-        y="19"
-        width="12.5"
-        height="20"
-        rx="3"
-        transform="rotate(-10 20 19)"
-        fill="#F7F3EB"
-        stroke="#0B3934"
-        strokeWidth="1.4"
-      />
-      <rect
-        x="22.1"
-        y="21.6"
-        width="8.5"
-        height="12.6"
-        rx="1.4"
-        transform="rotate(-10 22.1 21.6)"
-        fill="#1F7A6F"
-      />
-      <circle cx="27.4" cy="36.3" r="1" fill="#0F4C45" />
-      <rect x="17.5" y="28.2" width="5.6" height="3.2" rx="1.6" fill="#D9AB86" />
-      {/* Right buyer hand holding banknotes */}
-      <path
-        d="M55 35.5H46.5C44.5 35.5 43 34.2 42.5 32.4L42 30.5C41.6 28.9 42.8 27.5 44.4 27.5H55V35.5Z"
-        fill="#D6A982"
-      />
-      <rect
-        x="31"
-        y="28"
-        width="16.5"
-        height="10"
-        rx="2.2"
-        transform="rotate(9 31 28)"
-        fill="#E86A17"
-        stroke="#0B3934"
-        strokeWidth="1.3"
-      />
-      <rect
-        x="32.5"
-        y="25.2"
-        width="16.5"
-        height="10"
-        rx="2.2"
-        transform="rotate(3 32.5 25.2)"
-        fill="#F5B841"
-        stroke="#0B3934"
-        strokeWidth="1.3"
-      />
-      <circle cx="40.7" cy="30.2" r="2.1" fill="#F7F3EB" fillOpacity="0.9" />
-      <rect x="40.9" y="32.6" width="5.6" height="3.2" rx="1.6" fill="#C4956E" />
+      {/* Pre-owned product parcel (red ribbon) */}
+      <rect x="34" y="13" width="16" height="15" rx="3.5" fill="#FFFFFF" />
+      <path d="M34 19.5H50" stroke="#DC2626" strokeWidth="2.6" />
+      <path d="M42 13V19.5" stroke="#DC2626" strokeWidth="2.6" />
+      {/* Currency banknote (green + yellow seal) */}
+      <rect x="14" y="36" width="18" height="13" rx="3" fill="#16A34A" stroke="#FFFFFF" strokeWidth="2" />
+      <circle cx="23" cy="42.5" r="2.6" fill="#FACC15" />
+      {/* Minimalist opposing hand gestures cradling the exchange */}
+      <path d="M9 32.5C12.5 29.5 17 29.5 22 31" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+      <path d="M55 31.5C51.5 34.5 47 34.5 42 33" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -98,18 +47,18 @@ export function BrandIcon({ size = 36 }) {
 export default function BrandLogo({ inverted = false, compact = false }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      <BrandIcon size={compact ? 32 : 38} />
+      <BrandIcon size={compact ? 32 : 36} />
       <span className="flex flex-col leading-none">
         <span
           className={`font-heading text-lg font-extrabold tracking-tight ${
-            inverted ? 'text-[#f7f3eb]' : 'text-[#17211e] dark:text-[#f7f3eb]'
+            inverted ? 'text-white' : 'text-stone-900 dark:text-stone-50'
           }`}
         >
           Kena-Becha
         </span>
         <span
-          className={`text-[11px] font-semibold mt-0.5 ${
-            inverted ? 'text-teal-300' : 'text-[#0f4c45] dark:text-teal-300'
+          className={`text-[11px] font-medium mt-0.5 ${
+            inverted ? 'text-orange-300' : 'text-orange-600 dark:text-orange-400'
           }`}
         >
           {APP_CONFIG.bengaliName}
