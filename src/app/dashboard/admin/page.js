@@ -14,7 +14,7 @@ import {
   Users,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { formatDate, formatPrice } from '@/lib/config';
+import { formatCurrencyCode, formatCurrencyTotals, formatDate, formatOrderPrice, formatPrice } from '@/lib/config';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -197,7 +197,19 @@ function AdminDashboardContent() {
                 </div>
                 <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4">
                   <p className="text-xs text-stone-500 dark:text-stone-400">Revenue</p>
-                  <p className="mt-1.5 text-xl font-bold text-orange-600 dark:text-orange-400">{formatPrice(analytics.totalRevenue)}</p>
+                  {(() => {
+                    const revLabels = formatCurrencyTotals(analytics.totalRevenueByCurrency);
+                    if (revLabels.length === 0) {
+                      return <p className="mt-1.5 text-lg font-bold text-stone-500 dark:text-stone-400">No paid orders</p>;
+                    }
+                    return (
+                      <div className="mt-1.5 space-y-0.5">
+                        {revLabels.map((label) => (
+                          <p key={label} className="text-base font-bold text-orange-600 dark:text-orange-400">{label}</p>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -214,12 +226,15 @@ function AdminDashboardContent() {
                 </div>
 
                 <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-3">
-                  <h2 className="text-base font-semibold">Monthly Order Trends</h2>
+                  <h2 className="text-base font-semibold">Monthly Order Trends (By Currency)</h2>
                   <AnalyticsBars
-                    items={analytics.monthlyOrderTrends || []}
-                    labelKey="month"
+                    items={(analytics.monthlyOrderTrendsByCurrency || analytics.monthlyOrderTrends || []).map((item) => ({
+                      ...item,
+                      label: item.currency ? `${item.month} (${formatCurrencyCode(item.currency)})` : item.month,
+                    }))}
+                    labelKey="label"
                     valueKey="revenue"
-                    formatValue={(v, item) => `${formatPrice(v)} (${item.orders} order${item.orders === 1 ? '' : 's'})`}
+                    formatValue={(v, item) => `${formatOrderPrice(v, item.currency)} (${item.orders} order${item.orders === 1 ? '' : 's'})`}
                     emptyText="No orders recorded yet."
                   />
                 </div>
@@ -325,7 +340,11 @@ function AdminDashboardContent() {
                           <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">{s.businessName || s.name}</p>
                           <p className="text-xs text-stone-500 dark:text-stone-400">
                             {s.email} &middot; Status: <span className="capitalize font-semibold">{s.sellerStatus}</span>
-                            {' · '}Listings: {s.totalListings || 0} &middot; Sales: {s.totalOrders || 0} &middot; Revenue: {formatPrice(s.totalRevenue || 0)}
+                            {' · '}Listings: {s.totalListings || 0} &middot; Sales: {s.totalOrders || 0} &middot; Revenue:{' '}
+                            {(() => {
+                              const revLabels = formatCurrencyTotals(s.totalRevenueByCurrency);
+                              return revLabels.length > 0 ? revLabels.join(' · ') : 'No paid sales';
+                            })()}
                           </p>
                         </div>
                         {s.sellerStatus === 'approved' ? (
@@ -670,7 +689,7 @@ function AdminDashboardContent() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-bold text-sm text-orange-600 dark:text-orange-400">{formatPrice(o.amount)}</span>
+                      <span className="font-bold text-sm text-orange-600 dark:text-orange-400">{formatOrderPrice(o.amount, o.currency)}</span>
                       {o.paymentStatus === 'paid' && o.status !== 'refunded' ? (
                         <button
                           type="button"
@@ -709,6 +728,7 @@ function AdminDashboardContent() {
                       <th className="px-4 py-3">Transaction ID</th>
                       <th className="px-4 py-3">Order ID</th>
                       <th className="px-4 py-3">Amount</th>
+                      <th className="px-4 py-3">Currency</th>
                       <th className="px-4 py-3">Method</th>
                       <th className="px-4 py-3">Status</th>
                     </tr>
@@ -718,7 +738,8 @@ function AdminDashboardContent() {
                       <tr key={tx._id}>
                         <td className="px-4 py-3 font-mono">{tx.transactionId}</td>
                         <td className="px-4 py-3 font-mono">{tx.orderId}</td>
-                        <td className="px-4 py-3 font-semibold">{formatPrice(tx.amount)}</td>
+                        <td className="px-4 py-3 font-semibold">{formatOrderPrice(tx.amount, tx.currency || tx.gatewayResponse?.currency)}</td>
+                        <td className="px-4 py-3 font-mono">{formatCurrencyCode(tx.currency || tx.gatewayResponse?.currency)}</td>
                         <td className="px-4 py-3 capitalize">{tx.method}</td>
                         <td className="px-4 py-3 capitalize font-semibold">{tx.status}</td>
                       </tr>

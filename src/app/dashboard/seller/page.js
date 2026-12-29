@@ -13,7 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { formatDate, formatPrice, LISTING_CONDITIONS } from '@/lib/config';
+import { formatCurrencyCode, formatCurrencyTotals, formatDate, formatOrderPrice, formatPrice, LISTING_CONDITIONS } from '@/lib/config';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -231,18 +231,33 @@ function SellerDashboardContent() {
                 </div>
                 <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5">
                   <p className="text-xs text-stone-500 dark:text-stone-400">Total Revenue</p>
-                  <p className="mt-2 text-2xl font-bold text-orange-600 dark:text-orange-400">{formatPrice(analytics.totalRevenue)}</p>
+                  {(() => {
+                    const revLabels = formatCurrencyTotals(analytics.totalRevenueByCurrency);
+                    if (revLabels.length === 0) {
+                      return <p className="mt-2 text-2xl font-bold text-stone-500 dark:text-stone-400">No paid sales</p>;
+                    }
+                    return (
+                      <div className="mt-2 space-y-1">
+                        {revLabels.map((label) => (
+                          <p key={label} className="text-xl font-bold text-orange-600 dark:text-orange-400">{label}</p>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-3">
-                  <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Monthly Revenue Trends</h2>
+                  <h2 className="text-base font-semibold text-stone-900 dark:text-stone-100">Monthly Revenue Trends (By Currency)</h2>
                   <AnalyticsBars
-                    items={analytics.monthlyRevenue || []}
-                    labelKey="month"
+                    items={(analytics.monthlyRevenueByCurrency || analytics.monthlyRevenue || []).map((item) => ({
+                      ...item,
+                      label: item.currency ? `${item.month} (${formatCurrencyCode(item.currency)})` : item.month,
+                    }))}
+                    labelKey="label"
                     valueKey="revenue"
-                    formatValue={(v, item) => `${formatPrice(v)} (${item.orders} order${item.orders === 1 ? '' : 's'})`}
+                    formatValue={(v, item) => `${formatOrderPrice(v, item.currency)} (${item.orders} order${item.orders === 1 ? '' : 's'})`}
                     emptyText="No paid sales recorded yet."
                   />
                 </div>
@@ -259,7 +274,7 @@ function SellerDashboardContent() {
                             <p className="font-medium text-stone-900 dark:text-stone-100 line-clamp-1">{o.listingTitle}</p>
                             <p className="text-[11px] text-stone-500 dark:text-stone-400 capitalize">{o.status} &middot; {formatDate(o.createdAt)}</p>
                           </div>
-                          <span className="font-bold text-orange-600 dark:text-orange-400">{formatPrice(o.amount)}</span>
+                          <span className="font-bold text-orange-600 dark:text-orange-400">{formatOrderPrice(o.amount, o.currency)}</span>
                         </div>
                       ))}
                     </div>
@@ -456,7 +471,7 @@ function SellerDashboardContent() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-bold text-orange-600 dark:text-orange-400">{formatPrice(order.amount)}</span>
+                      <span className="font-bold text-orange-600 dark:text-orange-400">{formatOrderPrice(order.amount, order.currency)}</span>
                       {order.status === 'confirmed' && order.paymentStatus === 'paid' ? (
                         <button
                           type="button"
@@ -484,7 +499,7 @@ function SellerDashboardContent() {
                       <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">{o.listingTitle}</p>
                       <p className="text-xs text-stone-500 dark:text-stone-400">{formatDate(o.createdAt)} &middot; Status: {o.status}</p>
                     </div>
-                    <span className="font-bold text-orange-600 dark:text-orange-400 text-sm">{formatPrice(o.amount)}</span>
+                    <span className="font-bold text-orange-600 dark:text-orange-400 text-sm">{formatOrderPrice(o.amount, o.currency)}</span>
                   </div>
                 ))}
               </div>

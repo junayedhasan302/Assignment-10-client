@@ -14,7 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
-import { formatDate, formatPrice } from '@/lib/config';
+import { formatCurrencyCode, formatCurrencyTotals, formatDate, formatOrderPrice, formatPrice } from '@/lib/config';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -225,7 +225,19 @@ function BuyerDashboardContent() {
                 </div>
                 <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5">
                   <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Total Spent</p>
-                  <p className="mt-2 text-2xl font-bold text-orange-600 dark:text-orange-400">{formatPrice(analytics.totalSpent)}</p>
+                  {(() => {
+                    const spentLabels = formatCurrencyTotals(analytics.totalSpentByCurrency);
+                    if (spentLabels.length === 0) {
+                      return <p className="mt-2 text-2xl font-bold text-stone-500 dark:text-stone-400">No paid orders</p>;
+                    }
+                    return (
+                      <div className="mt-2 space-y-1">
+                        {spentLabels.map((label) => (
+                          <p key={label} className="text-xl font-bold text-orange-600 dark:text-orange-400">{label}</p>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5">
                   <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Wishlist Items</p>
@@ -246,7 +258,7 @@ function BuyerDashboardContent() {
                           <p className="text-xs text-stone-500 dark:text-stone-400">{formatDate(o.createdAt)}</p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="font-bold text-orange-600 dark:text-orange-400">{formatPrice(o.amount)}</span>
+                          <span className="font-bold text-orange-600 dark:text-orange-400">{formatOrderPrice(o.amount, o.currency)}</span>
                           <span className="rounded-full bg-white dark:bg-stone-900 px-2.5 py-0.5 text-xs font-medium capitalize border border-stone-200 dark:border-stone-700">
                             {o.status}
                           </span>
@@ -300,7 +312,7 @@ function BuyerDashboardContent() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-base font-bold text-orange-600 dark:text-orange-400 mr-2">
-                        {formatPrice(order.amount)}
+                        {formatOrderPrice(order.amount, order.currency)}
                       </span>
                       <button
                         type="button"
@@ -513,7 +525,7 @@ function BuyerDashboardContent() {
             <div className="space-y-2 text-xs text-stone-700 dark:text-stone-300">
               <p><span className="font-semibold">Item:</span> {orderDetails.order.listingTitle}</p>
               <p><span className="font-semibold">Order ID:</span> <span className="font-mono">{orderDetails.order._id}</span></p>
-              <p><span className="font-semibold">Amount:</span> {formatPrice(orderDetails.order.amount)}</p>
+              <p><span className="font-semibold">Amount:</span> {formatOrderPrice(orderDetails.order.amount, orderDetails.payment?.currency || orderDetails.payment?.gatewayResponse?.currency || orderDetails.order.currency)}</p>
               <p><span className="font-semibold">Order Status:</span> <span className="capitalize">{orderDetails.order.status}</span></p>
               <p><span className="font-semibold">Payment Status:</span> <span className="capitalize">{orderDetails.order.paymentStatus}</span></p>
               <p><span className="font-semibold">Shipping Address:</span> {orderDetails.order.shippingAddress}</p>
@@ -522,6 +534,7 @@ function BuyerDashboardContent() {
                 <div className="mt-3 rounded-xl bg-[#fffbf7] dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 space-y-1">
                   <p className="font-semibold text-stone-900 dark:text-stone-100">Payment Record</p>
                   <p>Transaction: <span className="font-mono">{orderDetails.payment.transactionId}</span></p>
+                  <p>Currency: <span className="font-mono">{formatCurrencyCode(orderDetails.payment.currency || orderDetails.payment.gatewayResponse?.currency || orderDetails.order.currency)}</span></p>
                   <p>Method: <span className="capitalize">{orderDetails.payment.method}</span></p>
                 </div>
               ) : null}

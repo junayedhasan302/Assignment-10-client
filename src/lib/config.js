@@ -15,9 +15,51 @@ export const LISTING_CONDITIONS = [
   { value: 'used', label: 'Used' },
 ];
 
-export function formatPrice(amount) {
+function normalizeCurrencyCode(currency) {
+  if (typeof currency !== 'string') return null;
+  const trimmed = currency.trim().toLowerCase();
+  if (!trimmed || trimmed === 'unknown') return null;
+  return trimmed.toUpperCase();
+}
+
+export function formatCurrencyCode(currency) {
+  return normalizeCurrencyCode(currency) || 'Unknown';
+}
+
+export function formatPrice(amount, currency) {
   const num = Number(amount || 0);
-  return `${APP_CONFIG.currencySymbol} ${num.toLocaleString('en-US')}`;
+  if (currency === undefined) {
+    return `${APP_CONFIG.currencySymbol} ${num.toLocaleString('en-US')}`;
+  }
+  const code = normalizeCurrencyCode(currency);
+  if (!code) {
+    return `${num.toLocaleString('en-US')} (Unknown currency)`;
+  }
+  return `${code} ${num.toLocaleString('en-US')}`;
+}
+
+export function formatOrderPrice(amount, currency) {
+  const num = Number(amount || 0);
+  const code = normalizeCurrencyCode(currency);
+  if (!code) {
+    return `${num.toLocaleString('en-US')} (Unknown currency)`;
+  }
+  return `${code} ${num.toLocaleString('en-US')}`;
+}
+
+const CURRENCY_SORT_ORDER = { bdt: 0, usd: 1 };
+
+export function formatCurrencyTotals(totalsByCurrency) {
+  if (!totalsByCurrency || typeof totalsByCurrency !== 'object') return [];
+  return Object.entries(totalsByCurrency)
+    .filter(([, value]) => value !== null && value !== undefined)
+    .sort(([a], [b]) => {
+      const rankA = CURRENCY_SORT_ORDER[a.toLowerCase()] ?? 99;
+      const rankB = CURRENCY_SORT_ORDER[b.toLowerCase()] ?? 99;
+      if (rankA !== rankB) return rankA - rankB;
+      return a.localeCompare(b);
+    })
+    .map(([currency, value]) => formatOrderPrice(value, currency));
 }
 
 export function formatDate(dateInput) {
