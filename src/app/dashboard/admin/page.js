@@ -257,8 +257,14 @@ function AdminDashboardContent() {
                   return (
                     <div key={uid} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-4 flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-sm text-stone-900 dark:text-stone-100">
-                          {u.name} {u.isBanned ? <span className="text-rose-600 text-xs">(Banned)</span> : null}
+                        <p className="font-semibold text-sm text-stone-900 dark:text-stone-100 flex flex-wrap items-center gap-1.5">
+                          <span>{u.name}</span>
+                          {u.isVerified ? (
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                              Verified
+                            </span>
+                          ) : null}
+                          {u.isBanned ? <span className="text-rose-600 text-xs">(Banned)</span> : null}
                         </p>
                         <p className="text-xs text-stone-500 dark:text-stone-400">
                           {u.email} &middot; Role: <span className="capitalize font-medium">{u.role}</span>
@@ -266,7 +272,34 @@ function AdminDashboardContent() {
                         </p>
                       </div>
                       {u.role !== 'admin' ? (
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmState({
+                                title: u.isVerified ? 'Remove Verification' : 'Verify User Account',
+                                description: u.isVerified
+                                  ? `Remove verified account badge from ${u.email}?`
+                                  : `Mark ${u.email} as a verified account?`,
+                                onConfirm: () =>
+                                  runAction(
+                                    () =>
+                                      apiFetch(`/api/users/${uid}/verify`, {
+                                        method: 'PATCH',
+                                        body: { isVerified: !u.isVerified },
+                                      }),
+                                    u.isVerified ? 'User verification removed.' : 'User account verified.'
+                                  ),
+                              })
+                            }
+                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                              u.isVerified
+                                ? 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300'
+                                : 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                            }`}
+                          >
+                            {u.isVerified ? 'Unverify' : 'Verify'}
+                          </button>
                           {u.role === 'user' ? (
                             <button
                               type="button"
