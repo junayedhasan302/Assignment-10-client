@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -522,6 +523,36 @@ function BuyerDashboardContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-6 space-y-4 shadow-xl">
             <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Order Details</h3>
+            <div className="flex items-center gap-3 pb-3 border-b border-stone-200 dark:border-stone-800">
+              {orderDetails.order.listingImage ? (
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900">
+                  <Image
+                    src={orderDetails.order.listingImage}
+                    alt={orderDetails.order.listingTitle || 'Product image'}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-stone-400">
+                  <Package className="h-5 w-5" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">
+                  {orderDetails.order.listingTitle}
+                </p>
+                <p className="text-xs font-bold text-orange-600 dark:text-orange-400">
+                  {formatOrderPrice(
+                    orderDetails.order.amount,
+                    orderDetails.payment?.currency ||
+                      orderDetails.payment?.gatewayResponse?.currency ||
+                      orderDetails.order.currency
+                  )}
+                </p>
+              </div>
+            </div>
             <div className="space-y-2 text-xs text-stone-700 dark:text-stone-300">
               <p><span className="font-semibold">Item:</span> {orderDetails.order.listingTitle}</p>
               <p><span className="font-semibold">Order ID:</span> <span className="font-mono">{orderDetails.order._id}</span></p>
