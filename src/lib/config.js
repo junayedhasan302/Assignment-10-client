@@ -1,9 +1,18 @@
+const isProduction = process.env.NODE_ENV === 'production';
+const explicitApiUrl = (process.env.NEXT_PUBLIC_API_URL || '').trim().replace(/\/+$/, '');
+const explicitAuthUrl = (process.env.NEXT_PUBLIC_BETTER_AUTH_URL || '').trim().replace(/\/+$/, '');
+
+// In production, default to same-origin relative `/api/*` (proxied by Next.js rewrites).
+// Never fall back to localhost in production builds, and never read BACKEND_API_URL in client code.
+const resolvedApiUrl = explicitApiUrl || (isProduction ? '' : 'http://localhost:5000');
+const resolvedAuthUrl = explicitAuthUrl || explicitApiUrl || (isProduction ? '' : 'http://localhost:5000');
+
 export const APP_CONFIG = {
   name: process.env.NEXT_PUBLIC_APP_NAME || 'kena-becha',
   bengaliName: 'কেনা-বেচা',
   tagline: 'Trusted Community Marketplace for Pre-Owned Goods',
-  apiUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
-  authUrl: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000',
+  apiUrl: resolvedApiUrl,
+  authUrl: resolvedAuthUrl,
   currencySymbol: 'BDT',
 };
 

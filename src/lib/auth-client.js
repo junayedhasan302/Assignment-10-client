@@ -2,8 +2,15 @@ import { createAuthClient } from 'better-auth/react';
 import { jwtClient } from 'better-auth/client/plugins';
 import { APP_CONFIG } from './config';
 
+const authBaseUrl =
+  APP_CONFIG.authUrl ||
+  (typeof window !== 'undefined' ? window.location.origin : undefined);
+
 export const authClient = createAuthClient({
-  baseURL: APP_CONFIG.authUrl,
+  ...(authBaseUrl ? { baseURL: authBaseUrl } : {}),
+  fetchOptions: {
+    credentials: 'include',
+  },
   plugins: [jwtClient()],
 });
 
