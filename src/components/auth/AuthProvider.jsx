@@ -55,6 +55,11 @@ export function AuthProvider({ children }) {
     }
   }, [sessionPending, sessionUserId, refreshUser]);
 
+  const updateWishlist = useCallback((nextWishlist) => {
+    if (!Array.isArray(nextWishlist)) return;
+    setUser((prev) => (prev ? { ...prev, wishlist: nextWishlist } : prev));
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authClient.signOut();
@@ -73,6 +78,7 @@ export function AuthProvider({ children }) {
     isApprovedSeller: user?.role === 'seller' && user?.sellerStatus === 'approved',
     isPendingSeller: user?.role === 'seller' && user?.sellerStatus === 'pending',
     refreshUser,
+    updateWishlist,
     logout,
   };
 

@@ -23,7 +23,7 @@ import { ErrorState, EmptyState } from '@/components/ui/States';
 export default function ListingDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
-  const { user, isAuthenticated, refreshUser } = useAuth();
+  const { user, isAuthenticated, refreshUser, updateWishlist } = useAuth();
   const { showToast } = useToast();
 
   const [data, setData] = useState(null);
@@ -34,6 +34,7 @@ export default function ListingDetailsPage() {
   const [error, setError] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');
   const [checkingOut, setCheckingOut] = useState(false);
+  const [togglingWishlist, setTogglingWishlist] = useState(false);
 
   const loadDetails = useCallback(async () => {
     setLoading(true);
@@ -75,12 +76,23 @@ export default function ListingDetailsPage() {
       router.push('/login');
       return;
     }
+    if (togglingWishlist) return;
+    setTogglingWishlist(true);
     try {
       const res = await apiFetch(`/api/users/wishlist/${id}`, { method: 'POST' });
-      await refreshUser();
-      showToast(res.message, 'success');
+      if (Array.isArray(res.data?.wishlist)) {
+        updateWishlist(res.data.wishlist);
+      } else {
+        await refreshUser();
+      }
+      showToast(
+        res.message || (res.data?.added ? 'Added to wishlist.' : 'Removed from wishlist.'),
+        'success'
+      );
     } catch (err) {
-      showToast(err.message, 'error');
+      showToast(err.message || 'Unable to update wishlist.', 'error');
+    } finally {
+      setTogglingWishlist(false);
     }
   };
 
@@ -206,12 +218,14 @@ export default function ListingDetailsPage() {
               <button
                 type="button"
                 onClick={handleWishlist}
-                className={`rounded-full border p-2.5 transition-colors ${
+                disabled={togglingWishlist}
+                aria-pressed={isWishlisted}
+                className={`rounded-full border p-2.5 transition-colors disabled:opacity-60 ${
                   isWishlisted
                     ? 'border-rose-200 bg-rose-50 text-rose-600'
                     : 'border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400 hover:bg-zinc-50'
                 }`}
-                aria-label="Toggle wishlist"
+                aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
               >
                 <Heart className={`h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`} />
               </button>
