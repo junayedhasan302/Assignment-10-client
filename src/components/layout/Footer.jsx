@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
-import { FaFacebook, FaGithub, FaGlobe, FaInstagram, FaLinkedin } from 'react-icons/fa6';
+import { FaFacebook, FaGithub, FaGlobe, FaInstagram, FaLinkedin, FaXTwitter } from 'react-icons/fa6';
 import { APP_CONFIG } from '@/lib/config';
 import BrandLogo from '@/components/ui/BrandLogo';
 
@@ -36,6 +36,12 @@ const DEVELOPER_LINKS = [
     href: 'https://junayed-hasan.vercel.app/',
     label: 'Visit developer portfolio website',
     icon: FaGlobe,
+  },
+  {
+    name: 'X',
+    href: 'https://x.com/junayed_jh',
+    label: 'Visit developer profile on X',
+    icon: FaXTwitter,
   },
 ];
 
