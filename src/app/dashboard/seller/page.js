@@ -18,7 +18,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import { DashboardSkeleton } from '@/components/ui/Skeletons';
+import { SellerDashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AnalyticsBars from '@/components/ui/AnalyticsBars';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
@@ -235,7 +235,7 @@ function SellerDashboardContent() {
       </div>
 
       {loading ? (
-        <DashboardSkeleton />
+        <SellerDashboardSkeleton />
       ) : error ? (
         <ErrorState message={error} onRetry={loadData} />
       ) : (
@@ -612,8 +612,8 @@ function SellerDashboardContent() {
 
 export default function SellerDashboardPage() {
   return (
-    <ProtectedRoute requireApprovedSeller>
-      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8"><DashboardSkeleton /></div>}>
+    <ProtectedRoute requireApprovedSeller skeleton={<SellerDashboardSkeleton includeHeader />}>
+      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><SellerDashboardSkeleton includeHeader /></div>}>
         <SellerDashboardContent />
       </Suspense>
     </ProtectedRoute>

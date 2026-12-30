@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/ToastProvider';
 import BrandLogo from '@/components/ui/BrandLogo';
 import PasswordInput from '@/components/ui/PasswordInput';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import { AuthFormSkeleton } from '@/components/ui/Skeletons';
 
 function LoginContent() {
   const router = useRouter();
@@ -143,7 +144,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-md px-4 py-14 text-center text-sm text-stone-500">Loading...</div>}>
+    <Suspense fallback={<AuthFormSkeleton />}>
       <LoginContent />
     </Suspense>
   );

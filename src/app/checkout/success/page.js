@@ -8,6 +8,7 @@ import { CheckCircle2, Loader2, Package, XCircle } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { formatCurrencyCode, formatOrderPrice } from '@/lib/config';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { CheckoutStatusSkeleton } from '@/components/ui/Skeletons';
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
@@ -148,13 +149,7 @@ function CheckoutSuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-lg px-4 py-16 text-center text-sm text-stone-500 dark:text-stone-400">
-          Loading verification...
-        </div>
-      }
-    >
+    <Suspense fallback={<CheckoutStatusSkeleton />}>
       <CheckoutSuccessContent />
     </Suspense>
   );

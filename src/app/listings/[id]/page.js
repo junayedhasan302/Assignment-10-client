@@ -18,6 +18,7 @@ import { apiFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/config';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
+import { ListingDetailsSkeleton } from '@/components/ui/Skeletons';
 import { ErrorState, EmptyState } from '@/components/ui/States';
 
 export default function ListingDetailsPage() {
@@ -129,15 +130,7 @@ export default function ListingDetailsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-10 animate-pulse space-y-6">
-        <div className="h-8 w-40 rounded bg-zinc-200" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 aspect-[4/3] rounded-2xl bg-zinc-200" />
-          <div className="lg:col-span-5 h-80 rounded-2xl bg-zinc-200" />
-        </div>
-      </div>
-    );
+    return <ListingDetailsSkeleton />;
   }
 
   if (error || !data?.listing) {

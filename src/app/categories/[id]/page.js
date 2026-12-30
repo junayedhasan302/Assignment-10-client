@@ -8,7 +8,7 @@ import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import ListingCard from '@/components/marketplace/ListingCard';
-import { ListingCardSkeleton } from '@/components/ui/Skeletons';
+import { ListingCardSkeleton, Skeleton, SkeletonRegion } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 
 export default function CategoryDetailPage() {
@@ -66,11 +66,17 @@ export default function CategoryDetailPage() {
       </Link>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <ListingCardSkeleton key={i} />
-          ))}
-        </div>
+        <SkeletonRegion label="Loading category listings..." className="space-y-8">
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-56 rounded-lg" />
+            <Skeleton className="h-4 w-96 max-w-full rounded" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <ListingCardSkeleton key={i} />
+            ))}
+          </div>
+        </SkeletonRegion>
       ) : error ? (
         <ErrorState message={error} onRetry={load} />
       ) : (

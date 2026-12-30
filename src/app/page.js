@@ -18,7 +18,11 @@ import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import ListingCard from '@/components/marketplace/ListingCard';
-import { ListingCardSkeleton } from '@/components/ui/Skeletons';
+import {
+  CategoryCardSkeleton,
+  ListingCardSkeleton,
+  SkeletonRegion,
+} from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
 import ExchangeHeroScene from '@/components/home/ExchangeHeroScene';
@@ -162,11 +166,14 @@ export default function HomePage() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <SkeletonRegion
+              label="Loading recent listings..."
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+            >
               {[1, 2, 3, 4].map((i) => (
                 <ListingCardSkeleton key={i} />
               ))}
-            </div>
+            </SkeletonRegion>
           ) : error ? (
             <ErrorState message={error} onRetry={loadHomeData} />
           ) : listings.length === 0 ? (
@@ -216,11 +223,14 @@ export default function HomePage() {
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <SkeletonRegion
+              label="Loading categories..."
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"
+            >
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-24 rounded-2xl bg-stone-200 dark:bg-stone-800 animate-pulse" />
+                <CategoryCardSkeleton key={i} />
               ))}
-            </div>
+            </SkeletonRegion>
           ) : categories.length === 0 ? (
             <EmptyState
               title="No categories published yet"

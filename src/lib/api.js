@@ -17,7 +17,7 @@ export class ApiError extends Error {
  */
 export async function apiFetch(
   path,
-  { method = 'GET', body = null, auth = true, headers = {}, timeoutMs = 20000 } = {}
+  { method = 'GET', body = null, auth = true, headers = {}, timeoutMs = 20000, signal = null } = {}
 ) {
   const finalHeaders = {
     ...headers,
@@ -35,8 +35,28 @@ export async function apiFetch(
   }
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  let timedOut = false;
+
+  const onExternalAbort = () => {
+    controller?.abort(signal?.reason);
+  };
+
+  if (signal && controller) {
+    if (signal.aborted) {
+      const abortErr = new Error('Request cancelled');
+      abortErr.name = 'AbortError';
+      throw abortErr;
+    }
+    signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
   const timeoutId =
-    controller && timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    controller && timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
 
   let res;
   try {
@@ -48,11 +68,16 @@ export async function apiFetch(
       body: body !== null ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
     });
   } catch (err) {
-    if (err?.name === 'AbortError') {
-      throw new ApiError(
-        'The request timed out. Please check your connection and try again.',
-        408
-      );
+    if (err?.name === 'AbortError' || signal?.aborted) {
+      if (timedOut && !signal?.aborted) {
+        throw new ApiError(
+          'The request timed out. Please check your connection and try again.',
+          408
+        );
+      }
+      const abortErr = new Error('Request cancelled');
+      abortErr.name = 'AbortError';
+      throw abortErr;
     }
     throw new ApiError(
       'Unable to reach the server. Please check your internet connection and try again.',
@@ -60,6 +85,9 @@ export async function apiFetch(
     );
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
+    if (signal && controller) {
+      signal.removeEventListener('abort', onExternalAbort);
+    }
   }
 
   const payload = await res.json().catch(() => ({

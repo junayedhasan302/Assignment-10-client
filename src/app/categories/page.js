@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Layers } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { CategoryGridCardSkeleton, SkeletonRegion } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 
 export default function CategoriesPage() {
@@ -36,11 +37,14 @@ export default function CategoriesPage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <SkeletonRegion
+          label="Loading categories..."
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-32 rounded-2xl bg-zinc-200 animate-pulse" />
+            <CategoryGridCardSkeleton key={i} />
           ))}
-        </div>
+        </SkeletonRegion>
       ) : error ? (
         <ErrorState message={error} onRetry={load} />
       ) : categories.length === 0 ? (

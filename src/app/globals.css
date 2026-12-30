@@ -14,6 +14,8 @@
   --brand-red: #dc2626;
   --brand-yellow: #eab308;
   --brand-green: #16a34a;
+  --skeleton-base: #ede7e0;
+  --skeleton-shimmer: rgba(255, 255, 255, 0.72);
 }
 
 .dark {
@@ -28,6 +30,8 @@
   --brand-red: #ef4444;
   --brand-yellow: #facc15;
   --brand-green: #22c55e;
+  --skeleton-base: #2a2522;
+  --skeleton-shimmer: rgba(255, 255, 255, 0.085);
 }
 
 body {
@@ -188,4 +192,47 @@ h1, h2, h3, h4, .font-heading {
   .kb-cine-phone { transform: translate(4px, -16px) rotate(-5deg); }
   .kb-cine-notes { transform: translate(-4px, 14px) rotate(4deg); }
   .kb-cine-spark { opacity: 0.72; }
+}
+
+/* =====================================================================
+   Page-Specific Shimmer Skeletons (Light & Dark Theme Adaptive)
+   Continuous smooth left-to-right GPU-composited wave highlight.
+   Respects prefers-reduced-motion.
+   ===================================================================== */
+
+.kb-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--skeleton-base);
+}
+
+.kb-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skeleton-shimmer) 50%,
+    transparent 100%
+  );
+  animation: kb-skeleton-shimmer 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes kb-skeleton-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-skeleton::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }

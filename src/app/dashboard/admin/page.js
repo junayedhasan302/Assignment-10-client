@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   BarChart3,
@@ -19,7 +19,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import { DashboardSkeleton } from '@/components/ui/Skeletons';
+import { AdminDashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AnalyticsBars from '@/components/ui/AnalyticsBars';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
@@ -44,11 +44,14 @@ function AdminDashboardContent() {
   const [error, setError] = useState('');
 
   const [userSearch, setUserSearch] = useState('');
+  const [appliedUserSearch, setAppliedUserSearch] = useState('');
   const [sellerFilter, setSellerFilter] = useState('');
   const [listingSearch, setListingSearch] = useState('');
+  const [appliedListingSearch, setAppliedListingSearch] = useState('');
   const [listingStatus, setListingStatus] = useState('all');
   const [listingSort, setListingSort] = useState('newest');
   const [orderSearch, setOrderSearch] = useState('');
+  const [appliedOrderSearch, setAppliedOrderSearch] = useState('');
   const [orderStatus, setOrderStatus] = useState('');
   const [orderStartDate, setOrderStartDate] = useState('');
   const [orderEndDate, setOrderEndDate] = useState('');
@@ -56,25 +59,58 @@ function AdminDashboardContent() {
   const [editingCatId, setEditingCatId] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
 
+  const abortRef = useRef(null);
+  const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedUserSearch(userSearch), 400);
+    return () => clearTimeout(timer);
+  }, [userSearch]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedListingSearch(listingSearch), 400);
+    return () => clearTimeout(timer);
+  }, [listingSearch]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedOrderSearch(orderSearch), 400);
+    return () => clearTimeout(timer);
+  }, [orderSearch]);
+
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) abortRef.current.abort();
+    };
+  }, []);
+
   const loadData = useCallback(async () => {
+    const reqId = ++requestIdRef.current;
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError('');
     try {
+      const opts = { signal: controller.signal };
       const [an, us, ss, app, li, cat, ord, tx, rev] = await Promise.all([
-        apiFetch('/api/analytics/admin'),
-        apiFetch(`/api/users?search=${encodeURIComponent(userSearch)}`),
-        apiFetch('/api/users/sellers/stats'),
-        apiFetch('/api/seller-applications'),
+        apiFetch('/api/analytics/admin', opts),
+        apiFetch(`/api/users?search=${encodeURIComponent(appliedUserSearch)}`, opts),
+        apiFetch('/api/users/sellers/stats', opts),
+        apiFetch('/api/seller-applications', opts),
         apiFetch(
-          `/api/listings/admin/all?search=${encodeURIComponent(listingSearch)}&status=${encodeURIComponent(listingStatus)}&sort=${encodeURIComponent(listingSort)}`
+          `/api/listings/admin/all?search=${encodeURIComponent(appliedListingSearch)}&status=${encodeURIComponent(listingStatus)}&sort=${encodeURIComponent(listingSort)}`,
+          opts
         ),
-        apiFetch('/api/categories?includeInactive=true'),
+        apiFetch('/api/categories?includeInactive=true', opts),
         apiFetch(
-          `/api/orders?search=${encodeURIComponent(orderSearch)}&status=${encodeURIComponent(orderStatus)}&startDate=${encodeURIComponent(orderStartDate)}&endDate=${encodeURIComponent(orderEndDate)}`
+          `/api/orders?search=${encodeURIComponent(appliedOrderSearch)}&status=${encodeURIComponent(orderStatus)}&startDate=${encodeURIComponent(orderStartDate)}&endDate=${encodeURIComponent(orderEndDate)}`,
+          opts
         ),
-        apiFetch('/api/payments'),
-        apiFetch('/api/reviews'),
+        apiFetch('/api/payments', opts),
+        apiFetch('/api/reviews', opts),
       ]);
+      if (reqId !== requestIdRef.current) return;
       setAnalytics(an.data);
       setUsers(us.data?.users || []);
       setSellerStats(ss.data?.sellers || []);
@@ -85,11 +121,15 @@ function AdminDashboardContent() {
       setTransactions(tx.data?.transactions || []);
       setReviews(rev.data?.reviews || []);
     } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
+      if (reqId !== requestIdRef.current) return;
       setError(err.message || 'Failed to load admin dashboard.');
     } finally {
-      setLoading(false);
+      if (reqId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [userSearch, listingSearch, listingStatus, listingSort, orderSearch, orderStatus, orderStartDate, orderEndDate]);
+  }, [appliedUserSearch, appliedListingSearch, listingStatus, listingSort, appliedOrderSearch, orderStatus, orderStartDate, orderEndDate]);
 
   useEffect(() => {
     Promise.resolve().then(() => loadData());
@@ -167,7 +207,7 @@ function AdminDashboardContent() {
       </div>
 
       {loading ? (
-        <DashboardSkeleton />
+        <AdminDashboardSkeleton />
       ) : error ? (
         <ErrorState message={error} onRetry={loadData} />
       ) : (
@@ -860,8 +900,8 @@ function AdminDashboardContent() {
 
 export default function AdminDashboardPage() {
   return (
-    <ProtectedRoute allowedRoles={['admin']}>
-      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8"><DashboardSkeleton /></div>}>
+    <ProtectedRoute allowedRoles={['admin']} skeleton={<AdminDashboardSkeleton includeHeader />}>
+      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><AdminDashboardSkeleton includeHeader /></div>}>
         <AdminDashboardContent />
       </Suspense>
     </ProtectedRoute>

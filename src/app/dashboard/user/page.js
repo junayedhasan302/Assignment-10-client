@@ -20,7 +20,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import { DashboardSkeleton } from '@/components/ui/Skeletons';
+import { UserDashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
 import Select from '@/components/ui/Select';
@@ -214,7 +214,7 @@ function BuyerDashboardContent() {
       </div>
 
       {loading ? (
-        <DashboardSkeleton />
+        <UserDashboardSkeleton />
       ) : error ? (
         <ErrorState message={error} onRetry={loadData} />
       ) : (
@@ -591,8 +591,8 @@ function BuyerDashboardContent() {
 
 export default function BuyerDashboardPage() {
   return (
-    <ProtectedRoute>
-      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8"><DashboardSkeleton /></div>}>
+    <ProtectedRoute skeleton={<UserDashboardSkeleton includeHeader />}>
+      <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><UserDashboardSkeleton includeHeader /></div>}>
         <BuyerDashboardContent />
       </Suspense>
     </ProtectedRoute>

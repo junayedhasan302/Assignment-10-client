@@ -9,6 +9,7 @@ export default function ProtectedRoute({
   children,
   allowedRoles = null,
   requireApprovedSeller = false,
+  skeleton = null,
 }) {
   const { user, loading, isAuthenticated } = useAuth();
   const router = useRouter();
@@ -33,8 +34,8 @@ export default function ProtectedRoute({
 
   if (loading || !isAuthenticated) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-10">
-        <DashboardSkeleton />
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {skeleton || <DashboardSkeleton />}
       </div>
     );
   }
