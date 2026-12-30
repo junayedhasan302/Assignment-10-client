@@ -226,15 +226,15 @@ export default function ListingDetailsPage() {
 
             <div className="text-3xl font-bold text-orange-600 dark:text-orange-400">{formatPrice(listing.price)}</div>
 
-            <div className="flex flex-wrap gap-3 text-xs text-stone-600 dark:text-stone-400">
-              <span className="rounded-full bg-zinc-100 px-3 py-1 font-medium capitalize">
+            <div className="flex flex-wrap gap-3 text-xs text-stone-600 dark:text-stone-300">
+              <span className="rounded-full bg-stone-100 px-3 py-1 font-medium capitalize dark:bg-stone-800">
                 Condition: {listing.condition}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1">
+              <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1 dark:bg-stone-800">
                 <MapPin className="h-3.5 w-3.5" />
                 {listing.location}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1">
+              <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1 dark:bg-stone-800">
                 <Eye className="h-3.5 w-3.5" />
                 {listing.views || 0} views
               </span>

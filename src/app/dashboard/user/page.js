@@ -23,7 +23,6 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { UserDashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
-import Select from '@/components/ui/Select';
 
 function BuyerDashboardContent() {
   const searchParams = useSearchParams();
@@ -43,6 +42,8 @@ function BuyerDashboardContent() {
 
   const [reviewTarget, setReviewTarget] = useState(null);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [reviewError, setReviewError] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [orderDetails, setOrderDetails] = useState(null);
   const [orderImgError, setOrderImgError] = useState(false);
@@ -131,26 +132,60 @@ function BuyerDashboardContent() {
     }
   };
 
+  const openReviewModal = (order) => {
+    setReviewError('');
+    setReviewForm({ rating: 5, comment: '' });
+    setReviewTarget(order);
+  };
+
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    if (!reviewTarget) return;
+    if (!reviewTarget || submittingReview) return;
+
+    const numericRating = Number(reviewForm.rating);
+    const trimmedComment = reviewForm.comment.trim();
+    if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
+      setReviewError('Please select a star rating between 1 and 5.');
+      return;
+    }
+    if (!trimmedComment) {
+      setReviewError('Please write a short review comment before submitting.');
+      return;
+    }
+    if (trimmedComment.length > 1000) {
+      setReviewError('Review comment must be 1000 characters or fewer.');
+      return;
+    }
+
+    setReviewError('');
+    setSubmittingReview(true);
     try {
       await apiFetch('/api/reviews', {
         method: 'POST',
         body: {
           orderId: reviewTarget._id,
-          rating: Number(reviewForm.rating),
-          comment: reviewForm.comment,
+          listingId: reviewTarget.listingId,
+          rating: numericRating,
+          comment: trimmedComment,
         },
       });
       showToast('Review submitted!', 'success');
       setReviewTarget(null);
       setReviewForm({ rating: 5, comment: '' });
-      loadData();
+      setReviewError('');
+      await loadData();
     } catch (err) {
-      showToast(err.message, 'error');
+      const msg = err.message || 'Unable to submit review.';
+      setReviewError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setSubmittingReview(false);
     }
   };
+
+  const reviewedOrderMap = new Map(
+    reviews.map((r) => [String(r.orderId), r])
+  );
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -344,25 +379,43 @@ function BuyerDashboardContent() {
                         </>
                       ) : null}
                       {order.status === 'shipped' ? (
-                        <button
-                          type="button"
-                          onClick={() => handleMarkDelivered(order._id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Mark Delivered
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleMarkDelivered(order._id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Mark Delivered
+                          </button>
+                          <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                            Deliver to review
+                          </span>
+                        </>
                       ) : null}
-                      {order.status === 'delivered' ? (
-                        <button
-                          type="button"
-                          onClick={() => setReviewTarget(order)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white"
-                        >
-                          <Star className="h-3.5 w-3.5" />
-                          Leave Review
-                        </button>
-                      ) : null}
+                      {order.status === 'delivered' ? (() => {
+                        const existingReview = reviewedOrderMap.get(String(order._id));
+                        const isReviewed = Boolean(order.hasReview || existingReview);
+                        const ratingVal = order.reviewRating ?? existingReview?.rating;
+                        if (isReviewed) {
+                          return (
+                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Reviewed{ratingVal ? ` · ${ratingVal}/5` : ''}
+                            </span>
+                          );
+                        }
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => openReviewModal(order)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                          >
+                            <Star className="h-3.5 w-3.5" />
+                            Leave Review
+                          </button>
+                        );
+                      })() : null}
                     </div>
                   </div>
                 ))
@@ -477,34 +530,111 @@ function BuyerDashboardContent() {
 
       {/* Review Modal */}
       {reviewTarget ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <form onSubmit={handleSubmitReview} className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4">
-            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">Review Order</h3>
-            <p className="text-xs text-stone-500 dark:text-stone-400">{reviewTarget.listingTitle}</p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="review-modal-title"
+        >
+          <form
+            onSubmit={handleSubmitReview}
+            className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 space-y-4 shadow-xl dark:border-stone-800 dark:bg-stone-900"
+          >
             <div>
-              <label className="block text-xs font-semibold mb-1 text-stone-700 dark:text-stone-300">Rating (1-5)</label>
-              <Select
-                ariaLabel="Rating"
-                value={String(reviewForm.rating)}
-                onChange={(val) => setReviewForm({ ...reviewForm, rating: Number(val) })}
-                options={[5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} Stars` }))}
-              />
+              <h3 id="review-modal-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">
+                Review Order
+              </h3>
+              <p className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
+                {reviewTarget.listingTitle}
+              </p>
             </div>
+
+            {reviewError ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+              >
+                {reviewError}
+              </div>
+            ) : null}
+
             <div>
-              <label className="block text-xs font-semibold mb-1">Comment</label>
+              <label className="block text-xs font-semibold mb-2 text-stone-700 dark:text-stone-300">
+                Rating (1–5)
+              </label>
+              <div className="flex items-center gap-1.5" role="group" aria-label="Select star rating">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const active = star <= reviewForm.rating;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      disabled={submittingReview}
+                      onClick={() => {
+                        setReviewForm((prev) => ({ ...prev, rating: star }));
+                        if (reviewError) setReviewError('');
+                      }}
+                      aria-label={`Rate ${star} out of 5 stars`}
+                      aria-pressed={reviewForm.rating === star}
+                      className={`rounded-lg p-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:opacity-50 ${
+                        active
+                          ? 'text-amber-500 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/40'
+                          : 'text-stone-300 hover:bg-stone-100 dark:text-stone-600 dark:hover:bg-stone-800'
+                      }`}
+                    >
+                      <Star className={`h-6 w-6 ${active ? 'fill-current' : ''}`} />
+                    </button>
+                  );
+                })}
+                <span className="ml-2 text-xs font-semibold text-stone-600 dark:text-stone-400">
+                  {reviewForm.rating} / 5
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="review-comment" className="block text-xs font-semibold text-stone-700 dark:text-stone-300">
+                  Comment <span className="text-red-500">*</span>
+                </label>
+                <span className="text-[11px] text-stone-400 dark:text-stone-500">
+                  {reviewForm.comment.length}/1000
+                </span>
+              </div>
               <textarea
-                rows={3}
+                id="review-comment"
+                rows={4}
+                required
+                maxLength={1000}
+                disabled={submittingReview}
+                placeholder="Share your honest experience with this item and seller..."
                 value={reviewForm.comment}
-                onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
-                className="w-full rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-sm"
+                onChange={(e) => {
+                  setReviewForm((prev) => ({ ...prev, comment: e.target.value }));
+                  if (reviewError) setReviewError('');
+                }}
+                className="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-orange-500 focus:outline-none disabled:opacity-60 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500"
               />
             </div>
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setReviewTarget(null)} className="rounded-lg border px-4 py-2 text-xs font-semibold">
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={submittingReview}
+                onClick={() => {
+                  setReviewTarget(null);
+                  setReviewError('');
+                }}
+                className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+              >
                 Cancel
               </button>
-              <button type="submit" className="rounded-lg bg-orange-600 hover:bg-orange-700 px-4 py-2 text-xs font-semibold text-white">
-                Submit Review
+              <button
+                type="submit"
+                disabled={submittingReview || !reviewForm.comment.trim()}
+                className="rounded-xl bg-orange-600 hover:bg-orange-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50 transition-colors"
+              >
+                {submittingReview ? 'Submitting...' : 'Submit Review'}
               </button>
             </div>
           </form>
