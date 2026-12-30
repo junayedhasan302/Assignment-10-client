@@ -22,6 +22,7 @@ import { SellerDashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import AnalyticsBars from '@/components/ui/AnalyticsBars';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
+import OrderTimeline from '@/components/ui/OrderTimeline';
 import Select from '@/components/ui/Select';
 
 function SellerDashboardContent() {
@@ -488,29 +489,32 @@ function SellerDashboardContent() {
             ) : (
               <div className="space-y-3">
                 {sales.map((order) => (
-                  <div key={order._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <h3 className="font-semibold text-stone-900 dark:text-stone-100">{order.listingTitle}</h3>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        {formatDate(order.createdAt)} &middot; Ship to: {order.shippingAddress}
-                      </p>
-                      <div className="mt-1.5 flex gap-2 text-[11px] font-semibold">
-                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 capitalize text-stone-800 dark:bg-stone-800 dark:text-stone-100">Order: {order.status}</span>
-                        <span className="rounded-full bg-green-100 px-2.5 py-0.5 capitalize text-green-800 dark:bg-green-950/60 dark:text-green-300">Payment: {order.paymentStatus}</span>
+                  <div key={order._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold text-stone-900 dark:text-stone-100">{order.listingTitle}</h3>
+                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                          {formatDate(order.createdAt)} &middot; Ship to: {order.shippingAddress}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-bold text-orange-600 dark:text-orange-400">{formatOrderPrice(order.amount, order.currency)}</span>
+                        {order.status === 'confirmed' && order.paymentStatus === 'paid' ? (
+                          <button
+                            type="button"
+                            onClick={() => handleShipOrder(order._id)}
+                            className="rounded-lg bg-orange-600 hover:bg-orange-700 px-3.5 py-1.5 text-xs font-semibold text-white"
+                          >
+                            Mark Shipped
+                          </button>
+                        ) : null}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-bold text-orange-600 dark:text-orange-400">{formatOrderPrice(order.amount, order.currency)}</span>
-                      {order.status === 'confirmed' && order.paymentStatus === 'paid' ? (
-                        <button
-                          type="button"
-                          onClick={() => handleShipOrder(order._id)}
-                          className="rounded-lg bg-orange-600 hover:bg-orange-700 px-3.5 py-1.5 text-xs font-semibold text-white"
-                        >
-                          Mark Shipped
-                        </button>
-                      ) : null}
-                    </div>
+                    <OrderTimeline
+                      status={order.status}
+                      paymentStatus={order.paymentStatus}
+                      compact
+                    />
                   </div>
                 ))}
               </div>

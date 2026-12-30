@@ -23,6 +23,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { UserDashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState, ErrorState } from '@/components/ui/States';
 import ProfileImageUploader from '@/components/ui/ProfileImageUploader';
+import OrderTimeline from '@/components/ui/OrderTimeline';
 
 function BuyerDashboardContent() {
   const searchParams = useSearchParams();
@@ -331,92 +332,92 @@ function BuyerDashboardContent() {
                 <EmptyState title="No orders found" description="Your placed orders will appear here." />
               ) : (
                 orders.map((order) => (
-                  <div key={order._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <h3 className="font-semibold text-stone-900 dark:text-stone-100">{order.listingTitle}</h3>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">
-                        Order ID: {order._id} &middot; {formatDate(order.createdAt)}
-                      </p>
-                      <p className="text-xs text-stone-600 dark:text-stone-400">Shipping: {order.shippingAddress}</p>
-                      <div className="flex gap-2 pt-1">
-                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-stone-800 dark:bg-stone-800 dark:text-stone-100">
-                          Order: {order.status}
+                  <div key={order._id} className="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <h3 className="font-semibold text-stone-900 dark:text-stone-100">{order.listingTitle}</h3>
+                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                          Order ID: {order._id} &middot; {formatDate(order.createdAt)}
+                        </p>
+                        <p className="text-xs text-stone-600 dark:text-stone-400">Shipping: {order.shippingAddress}</p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-base font-bold text-orange-600 dark:text-orange-400 mr-2">
+                          {formatOrderPrice(order.amount, order.currency)}
                         </span>
-                        <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-green-800 dark:bg-green-950/60 dark:text-green-300">
-                          Payment: {order.paymentStatus}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openOrderDetails(order._id)}
+                          className="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800"
+                        >
+                          Details
+                        </button>
+                        {order.paymentStatus === 'unpaid' && order.status === 'pending' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handlePayOrder(order._id)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 px-3 py-1.5 text-xs font-semibold text-white"
+                            >
+                              <CreditCard className="h-3.5 w-3.5" />
+                              Pay Now
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCancelTarget(order._id)}
+                              className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:border-rose-900/60 dark:text-rose-400"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : null}
+                        {order.status === 'shipped' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleMarkDelivered(order._id)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Mark Delivered
+                            </button>
+                            <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                              Deliver to review
+                            </span>
+                          </>
+                        ) : null}
+                        {order.status === 'delivered' ? (() => {
+                          const existingReview = reviewedOrderMap.get(String(order._id));
+                          const isReviewed = Boolean(order.hasReview || existingReview);
+                          const ratingVal = order.reviewRating ?? existingReview?.rating;
+                          if (isReviewed) {
+                            return (
+                              <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                Reviewed{ratingVal ? ` · ${ratingVal}/5` : ''}
+                              </span>
+                            );
+                          }
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => openReviewModal(order)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                            >
+                              <Star className="h-3.5 w-3.5" />
+                              Leave Review
+                            </button>
+                          );
+                        })() : null}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-bold text-orange-600 dark:text-orange-400 mr-2">
-                        {formatOrderPrice(order.amount, order.currency)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => openOrderDetails(order._id)}
-                        className="rounded-lg border border-stone-200 dark:border-stone-700 px-3 py-1.5 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-zinc-50"
-                      >
-                        Details
-                      </button>
-                      {order.paymentStatus === 'unpaid' && order.status === 'pending' ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handlePayOrder(order._id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 px-3 py-1.5 text-xs font-semibold text-white"
-                          >
-                            <CreditCard className="h-3.5 w-3.5" />
-                            Pay Now
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setCancelTarget(order._id)}
-                            className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600"
-                          >
-                            Cancel
-                          </button>
-                        </>
-                      ) : null}
-                      {order.status === 'shipped' ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleMarkDelivered(order._id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Mark Delivered
-                          </button>
-                          <span className="text-[11px] text-stone-500 dark:text-stone-400">
-                            Deliver to review
-                          </span>
-                        </>
-                      ) : null}
-                      {order.status === 'delivered' ? (() => {
-                        const existingReview = reviewedOrderMap.get(String(order._id));
-                        const isReviewed = Boolean(order.hasReview || existingReview);
-                        const ratingVal = order.reviewRating ?? existingReview?.rating;
-                        if (isReviewed) {
-                          return (
-                            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              Reviewed{ratingVal ? ` · ${ratingVal}/5` : ''}
-                            </span>
-                          );
-                        }
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => openReviewModal(order)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
-                          >
-                            <Star className="h-3.5 w-3.5" />
-                            Leave Review
-                          </button>
-                        );
-                      })() : null}
-                    </div>
+                    <OrderTimeline
+                      status={order.status}
+                      paymentStatus={order.paymentStatus}
+                      compact
+                    />
                   </div>
                 ))
               )}
@@ -686,6 +687,10 @@ function BuyerDashboardContent() {
                 </p>
               </div>
             </div>
+            <OrderTimeline
+              status={orderDetails.order.status}
+              paymentStatus={orderDetails.order.paymentStatus}
+            />
             <div className="space-y-2 text-xs text-stone-700 dark:text-stone-300">
               <p><span className="font-semibold">Item:</span> {orderDetails.order.listingTitle}</p>
               <p><span className="font-semibold">Order ID:</span> <span className="font-mono">{orderDetails.order._id}</span></p>
