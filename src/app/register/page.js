@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Store, UserPlus } from 'lucide-react';
 import { authClient, clearAuthTokenCache } from '@/lib/auth-client';
+import { broadcastAuthEvent } from '@/lib/auth-sync';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -52,6 +53,7 @@ export default function RegisterPage() {
           }).catch(() => {});
         }
         await refreshUser(true);
+        broadcastAuthEvent('login');
         showToast('Buyer account created!', 'success');
         router.replace('/dashboard/user');
       } else {
@@ -77,6 +79,7 @@ export default function RegisterPage() {
           }).catch(() => {});
         }
         await refreshUser(true);
+        broadcastAuthEvent('login');
         showToast('Seller account registered and pending admin approval.', 'success');
         router.replace('/dashboard/user');
       }

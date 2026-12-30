@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient, clearAuthTokenCache } from '@/lib/auth-client';
+import { broadcastAuthEvent } from '@/lib/auth-sync';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import BrandLogo from '@/components/ui/BrandLogo';
@@ -49,6 +50,7 @@ function LoginContent() {
       }
 
       const liveUser = await refreshUser(true);
+      broadcastAuthEvent('login');
       showToast('Welcome back!', 'success');
 
       if (liveUser?.role === 'admin') {

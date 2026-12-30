@@ -1,5 +1,6 @@
 import { APP_CONFIG } from './config';
-import { getAuthToken } from './auth-client';
+import { clearAuthTokenCache, getAuthToken } from './auth-client';
+import { notifyLocalAuthExpired } from './auth-sync';
 
 export class ApiError extends Error {
   constructor(message, status, data = null) {
@@ -96,6 +97,10 @@ export async function apiFetch(
   }));
 
   if (!res.ok || payload.success === false) {
+    if (auth && res.status === 401) {
+      clearAuthTokenCache();
+      notifyLocalAuthExpired();
+    }
     throw new ApiError(payload.message || 'Something went wrong', res.status, payload);
   }
 

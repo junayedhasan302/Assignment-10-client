@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { authClient } from '@/lib/auth-client';
+import { authClient, clearAuthTokenCache } from '@/lib/auth-client';
+import { broadcastAuthEvent } from '@/lib/auth-sync';
 import { apiFetch } from '@/lib/api';
 import { useToast } from '@/components/ui/ToastProvider';
 
@@ -32,6 +33,8 @@ export default function GoogleAuthButton({ label = 'Continue with Google' }) {
 
     setLoading(true);
     try {
+      clearAuthTokenCache();
+      broadcastAuthEvent('session-changed');
       const callbackURL = `${window.location.origin}/dashboard/user`;
       const { error } = await authClient.signIn.social({
         provider: 'google',
