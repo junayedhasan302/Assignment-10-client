@@ -2,6 +2,13 @@
 
 Next.js App Router (JavaScript) frontend for **kena-becha (কেনা-বেচা)** (Assignment-10 community Buy & Sell Marketplace).
 
+## Quick Links
+- **Live Site (Primary):** https://kena-becha-bd.vercel.app *(fallback: https://kena-becha-two.vercel.app)*
+- **Live Backend API:** https://kena-becha-server-gamma.vercel.app
+- **Main Repository (Parent):** https://github.com/junayedhasan302/Assignment-10
+- **Client Repository:** https://github.com/junayedhasan302/Assignment-10-client
+- **Server Repository:** https://github.com/junayedhasan302/Assignment-10-server
+
 ## Stack
 - Next.js `16.5.3` (App Router, JavaScript, Turbopack)
 - React `19.3.1`
