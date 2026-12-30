@@ -2,8 +2,42 @@
 
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
+import { FaFacebook, FaGithub, FaGlobe, FaInstagram, FaLinkedin } from 'react-icons/fa6';
 import { APP_CONFIG } from '@/lib/config';
 import BrandLogo from '@/components/ui/BrandLogo';
+
+const DEVELOPER_LINKS = [
+  {
+    name: 'Instagram',
+    href: 'https://www.instagram.com/jhjunayed/',
+    label: 'Visit developer profile on Instagram',
+    icon: FaInstagram,
+  },
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/junayed.hasan.302',
+    label: 'Visit developer profile on Facebook',
+    icon: FaFacebook,
+  },
+  {
+    name: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/junayet-hasan-jh/',
+    label: 'Visit developer profile on LinkedIn',
+    icon: FaLinkedin,
+  },
+  {
+    name: 'GitHub',
+    href: 'https://github.com/junayedhasan302',
+    label: 'Visit developer profile on GitHub',
+    icon: FaGithub,
+  },
+  {
+    name: 'Portfolio',
+    href: 'https://junayed-hasan.vercel.app/',
+    label: 'Visit developer portfolio website',
+    icon: FaGlobe,
+  },
+];
 
 export default function Footer() {
   return (
@@ -17,6 +51,29 @@ export default function Footer() {
             <p className="mt-4 text-sm leading-relaxed text-stone-400">
               {APP_CONFIG.tagline}. Moderated listings, verified community sellers, and secure Stripe checkout.
             </p>
+            <div className="mt-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                Connect with the Developer
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                {DEVELOPER_LINKS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={item.label}
+                      title={item.name}
+                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-800 bg-stone-900 text-stone-300 transition-colors hover:border-orange-500 hover:bg-stone-800 hover:text-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-stone-950"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <div>
